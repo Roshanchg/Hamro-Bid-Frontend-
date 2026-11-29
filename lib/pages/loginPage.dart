@@ -1,8 +1,7 @@
-import 'package:flutter_svg/svg.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
-import 'package:hamro_bid/pages/subPages/LoginForm.dart';
-import 'package:hamro_bid/pages/subPages/RegisterForm.dart';
+import 'package:hamro_bid/pages/majorWidgets/LoginForm.dart';
+import 'package:hamro_bid/pages/majorWidgets/RegisterForm.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginPage extends StatefulWidget {
