@@ -6,7 +6,6 @@ import 'package:hamro_bid/pages/majorWidgets/MainAppBar.dart';
 import 'package:hamro_bid/pages/majorWidgets/MainBottomNav.dart';
 import 'package:hamro_bid/pages/myBidsPage.dart';
 import 'package:hamro_bid/pages/profilePage.dart';
-import 'package:hamro_bid/pages/views/addBiddingPage.dart';
 import 'package:hamro_bid/pages/watchListPage.dart';
 import 'package:hamro_bid/services/auth.dart';
 import 'package:material_ui/material_ui.dart';

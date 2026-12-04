@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/views/addBiddingPage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MainBottomNav extends StatelessWidget {
@@ -28,7 +29,16 @@ class MainBottomNav extends StatelessWidget {
             elevation: 3,
             shadowColor: SEEDCOLOR,
           ),
-          onPressed: () {},
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) {
+                  return AddBiddingPage();
+                },
+              ),
+            );
+          },
           icon: const Icon(Icons.add),
         ),
 

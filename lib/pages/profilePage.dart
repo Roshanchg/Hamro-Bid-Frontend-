@@ -1,3 +1,6 @@
+import 'package:flutter/cupertino.dart';
+import 'package:hamro_bid/imports/SomeConstants.dart';
+import 'package:hamro_bid/imports/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -16,6 +19,386 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text("Profile"));
+    return ListView(
+      children: [
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [DownShadow],
+            gradient: LinearGradient(
+              begin: Alignment.bottomLeft,
+              end: Alignment.topRight,
+              stops: [0.4, 0.7, 1],
+              colors: [
+                Colors.white,
+                Colors.white12,
+                SEEDCOLOR.withValues(alpha: .1),
+              ],
+            ),
+          ),
+          padding: EdgeInsets.symmetric(horizontal: 0, vertical: 24),
+          child: Column(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 100,
+                height: 100,
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: BoxBorder.all(
+                    color: BOXBACKGROUND,
+                    width: 6,
+                    style: BorderStyle.solid,
+                  ),
+                  color: Colors.green,
+                ),
+                child: ClipOval(
+                  child: Image.asset(
+                    "assets/images/logo.png",
+                    fit: BoxFit.cover,
+                    height: 100,
+                    width: 100,
+                  ),
+                ),
+              ),
+              Text(
+                "Roshan Chaulagain",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight(750)),
+              ),
+              Text(
+                "chgroshan6@gmail.com",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight(450),
+                  color: Colors.black87,
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: BOXBACKGROUND,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: EdgeInsets.symmetric(vertical: 4, horizontal: 20),
+
+                child: Text(
+                  "● member since 2018",
+                  style: TextStyle(fontSize: 14, color: Colors.black87),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                height: 90,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [DownShadow],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+
+                  children: [
+                    Text(
+                      "3",
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight(700),
+                        color: Colors.orange,
+                      ),
+                    ),
+                    Text(
+                      "ACTIVE\nLISTING",
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight(450),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 90,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [DownShadow],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+
+                  children: [
+                    Text(
+                      "12",
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight(700),
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      "PLACED\nBIDS",
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight(450),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 90,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [DownShadow],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "2",
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight(700),
+                        color: Colors.green,
+                      ),
+                    ),
+                    Text(
+                      "AUCTIONS\nWON",
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight(450),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                "Manage Account",
+                textAlign: TextAlign.start,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight(450)),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [DownShadow],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                child: Column(
+                  spacing: 12,
+                  children: [
+                    TextButton(
+                      onPressed: () {},
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            spacing: 16,
+                            children: [
+                              Container(
+                                height: 36,
+                                width: 36,
+                                decoration: BoxDecoration(
+                                  color: SEEDCOLOR.withValues(alpha: .1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  CupertinoIcons.tag,
+                                  color: SEEDCOLOR,
+                                  size: 20,
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "My active bidding",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const Text(
+                                    "3 active auctions",
+                                    style: TextStyle(
+                                      color: Color(0x88000000),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    TextButton(
+                      onPressed: () {},
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            spacing: 16,
+                            children: [
+                              Container(
+                                height: 36,
+                                width: 36,
+                                decoration: BoxDecoration(
+                                  color: BOXBACKGROUND,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  Icons.gavel,
+                                  color: Colors.blueGrey,
+                                  size: 20,
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "My auction history",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    "3 active auctions",
+                                    style: TextStyle(
+                                      color: Color(0x88000000),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    TextButton(
+                      onPressed: () {},
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            spacing: 16,
+                            children: [
+                              Container(
+                                height: 36,
+                                width: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.red[100],
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(
+                                  CupertinoIcons.heart,
+                                  color: Colors.red,
+                                  size: 24,
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "Saved Watchlist",
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const Text(
+                                    "8 items tracked",
+                                    style: TextStyle(
+                                      color: Color(0x88000000),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        TextButton(
+          style: TextButton.styleFrom(
+            backgroundColor: const Color.fromARGB(255, 249, 220, 223),
+          ),
+
+          onPressed: () {},
+          child: const Row(
+            spacing: 8,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.logout, color: Color.fromARGB(255, 60, 17, 14)),
+              Text(
+                "Log Out",
+                style: TextStyle(color: Color.fromARGB(255, 62, 16, 13)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text("HamroBid Nepal v1.0 ", textAlign: TextAlign.center),
+        const SizedBox(height: 24),
+      ],
+    );
   }
 }
