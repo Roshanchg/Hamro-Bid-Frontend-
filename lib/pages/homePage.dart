@@ -5,7 +5,6 @@ import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart';
 import 'package:staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class HomePage extends StatefulWidget {
@@ -102,7 +101,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-        Container(
+        SizedBox(
           width: context.widthOfPercentage(94),
           height: 80,
           child: ListView.builder(
