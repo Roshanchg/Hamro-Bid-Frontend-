@@ -15,7 +15,13 @@ class MyBiddingPage extends StatefulWidget {
 }
 
 class _MyBiddingPageState extends State<MyBiddingPage> {
+  final double _heightPct = 65;
+
   List<bool> _isSelectedTab = [true, false, false, false];
+  int activeCards = 14;
+  int lostCards = 3;
+  int wonBidsCards = 4;
+  int myAuctionCards = 3;
   @override
   void initState() {
     super.initState();
@@ -30,8 +36,18 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("My Bids and Auctions"),
-              Text("Real-time status of your bids and auctions"),
+              Text(
+                "My Bids and Auctions",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight(750)),
+              ),
+              Text(
+                "Real-time status of your bids and auctions",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight(450),
+                  color: Colors.black87,
+                ),
+              ),
             ],
           ),
         ),
@@ -67,10 +83,14 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
             ],
           ),
         ),
+        const SizedBox(height: 8),
+
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: (_isSelectedTab[0] == true)
-              ? ActiveBidsList()
+              ? ActiveBidsList(
+                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                )
               : (_isSelectedTab[1] == true)
               ? LostBidsList()
               : (_isSelectedTab[2] == true)

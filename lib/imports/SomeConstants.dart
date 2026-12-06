@@ -9,7 +9,7 @@ extension WidthSize on BuildContext {
 }
 
 BoxShadow DownShadow = BoxShadow(
-  color: Color(0x20000000),
-  blurRadius: 10,
-  offset: Offset.fromDirection(1.5, 4),
+  color: Color(0x10000000),
+  blurRadius: 14,
+  offset: Offset.fromDirection(1.5, 2),
 );
