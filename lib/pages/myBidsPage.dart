@@ -33,7 +33,7 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
       children: [
         Container(
           alignment: AlignmentGeometry.centerStart,
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -44,8 +44,8 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
                 "Real-time status of your bids and auctions",
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight(450),
-                  color: Colors.black87,
+                  fontWeight: FontWeight(400),
+                  color: Colors.grey[850],
                 ),
               ),
             ],
@@ -92,10 +92,16 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
                   height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
                 )
               : (_isSelectedTab[1] == true)
-              ? LostBidsList()
+              ? LostBidsList(
+                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                )
               : (_isSelectedTab[2] == true)
-              ? WonBidsList()
-              : MyAuctionList(),
+              ? WonBidsList(
+                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                )
+              : MyAuctionList(
+                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                ),
         ),
       ],
     );

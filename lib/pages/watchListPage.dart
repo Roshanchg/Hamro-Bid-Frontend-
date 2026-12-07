@@ -98,11 +98,7 @@ class _WatchListPageState extends State<WatchListPage> {
           ),
           SizedBox(
             width: context.widthOfPercentage(100),
-            height:
-                MediaQuery.sizeOf(context).height -
-                MediaQuery.paddingOf(context).top -
-                MediaQuery.paddingOf(context).bottom -
-                270,
+            height: MediaQuery.sizeOf(context).height * 0.7,
             child: ListView.builder(
               itemCount: _wishedItems.length,
               itemBuilder: (context, index) {

@@ -9,7 +9,6 @@ class MyBidsCard extends StatefulWidget {
   final double yourBid;
   final double topBid;
   final double bidIncrement;
-  final bool finished;
   const MyBidsCard({
     super.key,
     required this.name,
@@ -18,15 +17,14 @@ class MyBidsCard extends StatefulWidget {
     required this.yourBid,
     required this.topBid,
     required this.bidIncrement,
-    this.finished = false,
   });
   @override
   State<StatefulWidget> createState() {
-    return _MyBidsCard();
+    return _MyBidsCardState();
   }
 }
 
-class _MyBidsCard extends State<MyBidsCard> {
+class _MyBidsCardState extends State<MyBidsCard> {
   @override
   void initState() {
     super.initState();
