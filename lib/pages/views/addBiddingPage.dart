@@ -7,6 +7,7 @@ import 'package:hamro_bid/enums/Categories.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/views/addBiddingConfirmPage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddBiddingPage extends StatefulWidget {
@@ -18,7 +19,8 @@ class AddBiddingPage extends StatefulWidget {
 }
 
 class _AddBiddingPageState extends State<AddBiddingPage> {
-  int _totalInsertedImages = 4;
+  int _totalInsertedImages = 0;
+  int _totalAllowedImages = 5;
 
   TextEditingController _nameController = TextEditingController();
   TextEditingController _descController = TextEditingController();
@@ -46,9 +48,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
   List<String> items = [];
 
   void fillItems() {
-    if (items.length >= 4) {
-      return;
-    }
+    items.clear();
+
     for (int i = 0; i < _totalInsertedImages; i++) {
       items.add("value");
     }
@@ -186,17 +187,97 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                             );
                           }),
 
-                          (_totalInsertedImages <= 5)
-                              ? Container(
-                                  height: 160,
-                                  width: bigWidth,
-                                  decoration: BoxDecoration(
-                                    color: Colors.lightBlueAccent,
-                                    borderRadius: BorderRadius.circular(8),
+                          (_totalInsertedImages <= _totalAllowedImages)
+                              ? GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      if (_totalInsertedImages <
+                                          _totalAllowedImages) {
+                                        _totalInsertedImages++;
+                                      }
+                                    });
+                                  },
+                                  child: Container(
+                                    height: 160,
+                                    width:
+                                        (_totalInsertedImages == 2 ||
+                                            _totalInsertedImages == 5)
+                                        ? smallWidth
+                                        : (_totalInsertedImages == 0 ||
+                                              _totalInsertedImages == 3)
+                                        ? constraints.maxWidth
+                                        : bigWidth,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          (_totalInsertedImages ==
+                                              _totalAllowedImages)
+                                          ? Colors.grey[300]
+                                          : BOXBACKGROUND,
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow:
+                                          (_totalInsertedImages ==
+                                              _totalAllowedImages)
+                                          ? []
+                                          : [DownShadow],
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color:
+                                                (_totalInsertedImages ==
+                                                    _totalAllowedImages)
+                                                ? Colors.grey[400]
+                                                : SEEDBG,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          padding: EdgeInsets.all(12),
+                                          child: Icon(
+                                            Icons.camera_alt_outlined,
+                                            color:
+                                                (_totalInsertedImages ==
+                                                    _totalAllowedImages)
+                                                ? Colors.grey[600]
+                                                : SEEDBOLD,
+                                            size: 24,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          "Add Photo",
+                                          style: TextStyle(
+                                            fontWeight: FontWeight(700),
+                                            fontSize: 16,
+                                            color:
+                                                (_totalInsertedImages ==
+                                                    _totalAllowedImages)
+                                                ? Colors.grey[700]
+                                                : Colors.black,
+                                          ),
+                                        ),
+                                        Text(
+                                          (_totalInsertedImages ==
+                                                  _totalAllowedImages)
+                                              ? "All done"
+                                              : "Up to ${_totalAllowedImages - _totalInsertedImages}more",
+                                          style: TextStyle(
+                                            color:
+                                                (_totalInsertedImages ==
+                                                    _totalAllowedImages)
+                                                ? Colors.grey[600]
+                                                : SEEDBOLD,
+                                            fontWeight: FontWeight(450),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  child: Text("a"),
                                 )
-                              : const SizedBox(),
+                              : const SizedBox.shrink(),
                         ],
                       ),
                     ],
@@ -525,6 +606,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                             ),
                             Expanded(
                               child: TextField(
+                                controller: _startAmountController,
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
                                 ),
@@ -588,6 +670,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                             ),
                             Expanded(
                               child: TextField(
+                                controller: _reserveAmountController,
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
                                 ),
@@ -859,7 +942,14 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                 const SizedBox(height: 20),
 
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddBiddingConfirmPage(),
+                      ),
+                    );
+                  },
                   style: TextButton.styleFrom(
                     backgroundColor: SEEDCOLOR,
                     foregroundColor: Colors.white,
