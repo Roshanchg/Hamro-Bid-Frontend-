@@ -175,15 +175,86 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                         spacing: 12,
                         runSpacing: 12,
                         children: [
-                          ...items.map((e) {
+                          ...List.generate(items.length, (index) {
                             return Container(
                               height: 160,
                               width: smallWidth,
+                              clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                 color: Colors.lightBlueAccent,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Text(e),
+                              child: Container(
+                                height: 160,
+                                child: Stack(
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/bike_img.jpg",
+                                      fit: BoxFit.cover,
+                                      height: 160,
+                                      width: smallWidth,
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsetsGeometry.directional(
+                                        top: 10,
+                                        start: 8,
+                                        end: 8,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          (index == 0)
+                                              ? Container(
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.green,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
+                                                  ),
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                  ),
+                                                  child: Text(
+                                                    "Cover",
+                                                    style: TextStyle(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight(
+                                                        550,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                )
+                                              : const SizedBox.shrink(),
+                                          GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                _totalInsertedImages--;
+                                                items.removeAt(index);
+                                              });
+                                            },
+                                            child: Container(
+                                              height: 24,
+                                              width: 24,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                shape: BoxShape.circle,
+                                              ),
+
+                                              child: Icon(
+                                                Icons.close,
+                                                size: 16,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             );
                           }),
 
@@ -263,7 +334,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                           (_totalInsertedImages ==
                                                   _totalAllowedImages)
                                               ? "All done"
-                                              : "Up to ${_totalAllowedImages - _totalInsertedImages}more",
+                                              : "Up to ${_totalAllowedImages - _totalInsertedImages} more",
                                           style: TextStyle(
                                             color:
                                                 (_totalInsertedImages ==

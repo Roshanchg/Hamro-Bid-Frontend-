@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/rootPage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddBiddingConfirmPage extends StatefulWidget {
@@ -515,7 +516,12 @@ class _AddBiddingConfirmPageState extends State<AddBiddingConfirmPage> {
                 const SizedBox(height: 20),
 
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (context) => RootPage()),
+                    );
+                  },
                   style: TextButton.styleFrom(
                     alignment: Alignment.center,
                     backgroundColor: SEEDCOLOR,

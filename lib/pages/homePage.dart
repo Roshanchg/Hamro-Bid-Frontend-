@@ -76,6 +76,7 @@ class _HomePageState extends State<HomePage> {
                   padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                   child: TextField(
                     autofocus: false,
+                    canRequestFocus: false,
                     decoration: InputDecoration(
                       icon: const Icon(Icons.search),
                       hintText: "Search category or name",
