@@ -4,6 +4,7 @@ import 'package:hamro_bid/classes/User.dart';
 import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -76,7 +77,7 @@ class _HomePageState extends State<HomePage> {
                   padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                   child: TextField(
                     autofocus: false,
-                    canRequestFocus: false,
+
                     decoration: InputDecoration(
                       icon: const Icon(Icons.search),
                       hintText: "Search category or name",
@@ -136,7 +137,17 @@ class _HomePageState extends State<HomePage> {
                       ? StaggeredTile.count(2, 2)
                       : StaggeredTile.count(1, 1.61),
                   itemBuilder: (context, index) {
-                    return _buildCard(index);
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => LiveBiddingPage(),
+                          ),
+                        );
+                      },
+                      child: _buildCard(index),
+                    );
                   },
                 ),
         ),
