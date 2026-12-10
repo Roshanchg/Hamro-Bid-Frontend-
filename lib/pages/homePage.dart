@@ -87,19 +87,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Container(
-                decoration: BoxDecoration(
-                  color: BOXBACKGROUND,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [DownShadow],
-                ),
-                child: IconButton(
-                  highlightColor: Colors.transparent,
-                  onPressed: () {},
-                  icon: const Icon(Icons.tune),
-                ),
-              ),
             ],
           ),
         ),

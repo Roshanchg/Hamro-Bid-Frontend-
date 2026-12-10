@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +18,20 @@ class LiveBiddingPage extends StatefulWidget {
 
 class _LiveBiddingPageState extends State<LiveBiddingPage> {
   final TextEditingController _newBidCtlr = TextEditingController();
+  int _totalImages = 5;
+  int _currentImageIdx = 0;
+  int _oldImageIdx = 0;
   int _selectedBidAmount = 0;
+
+  final List<String> images = [
+    "assets/images/air_jordan_1_img.jpg",
+    "assets/images/bike_img.jpg",
+    "assets/images/canon_eos_img.jpg",
+    "assets/images/iphone_img.jpg",
+    "assets/images/macbook_img.jpg",
+    "assets/images/ps5_img.jpg",
+  ];
+
   List<Record> topBidders = [
     (name: "Roshan Chaulagain", seconds: 10, amount: 175000),
     (name: "Yashraj Shrestha", seconds: 30, amount: 70000),
@@ -233,7 +247,6 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
         builder: (context, constraints) {
           bool _dragBegun = false;
           double _dragXpos = 0.0;
-
           return Padding(
             padding: EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 10),
             child: SizedBox(
@@ -288,6 +301,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                   ),
                   const SizedBox(height: 12),
                   Container(
+                    width: constraints.maxWidth,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -299,29 +313,85 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                         GestureDetector(
                           onHorizontalDragStart: (details) {
                             log("Start");
-                            setState(() {
-                              _dragBegun = true;
-                              _dragXpos = details.localPosition.dx;
-                            });
-                            log(details.toString());
+                            _dragBegun = true;
+                            _dragXpos = details.localPosition.dx;
+                            log("drag begun:$_dragXpos");
                           },
                           onHorizontalDragEnd: (details) {
                             log("End");
-
                             if (_dragBegun) {
-                              (_dragXpos < details.localPosition.dx)
-                                  ? log("LEFT")
-                                  : log("Right");
-                              setState(() {
-                                _dragBegun = false;
-                              });
+                              (_dragXpos.round() >
+                                      details.localPosition.dx.round())
+                                  ? {
+                                      if (_currentImageIdx < _totalImages - 1)
+                                        {
+                                          setState(() {
+                                            _oldImageIdx = _currentImageIdx;
+                                            _currentImageIdx++;
+                                          }),
+                                        },
+                                    }
+                                  : {
+                                      if (_currentImageIdx > 0)
+                                        {
+                                          setState(() {
+                                            _oldImageIdx = _currentImageIdx;
+                                            _currentImageIdx--;
+                                          }),
+                                        },
+                                    };
+                              _dragBegun = false;
                             }
-
-                            log(details.toString());
                           },
-                          child: Image.asset(
-                            "assets/images/bike_img.jpg",
-                            fit: BoxFit.cover,
+                          child: AnimatedSwitcher(
+                            duration: Duration(milliseconds: 300),
+                            transitionBuilder: (child, animation) {
+                              final position = Tween<Offset>(
+                                begin: (_currentImageIdx < _oldImageIdx)
+                                    ? Offset(-1, 0)
+                                    : Offset(1, 0),
+                                end: Offset.zero,
+                              ).animate(animation);
+                              return SlideTransition(
+                                position: position,
+                                child: child,
+                              );
+                            },
+                            child: Container(
+                              key: ValueKey(_currentImageIdx),
+
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(8),
+                                  topRight: Radius.circular(8),
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              height: 250,
+                              width: constraints.maxWidth,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                alignment: AlignmentGeometry.center,
+                                children: [
+                                  ImageFiltered(
+                                    imageFilter: ImageFilter.blur(
+                                      sigmaX: 12,
+                                      sigmaY: 12,
+                                    ),
+                                    child: Image.asset(
+                                      images[_currentImageIdx],
+                                      fit: BoxFit.cover,
+                                      color: Colors.black.withAlpha(50),
+                                      colorBlendMode: BlendMode.darken,
+                                    ),
+                                  ),
+                                  Image.asset(
+                                    images[_currentImageIdx],
+                                    fit: BoxFit.contain,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -335,15 +405,27 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                 boxShadow: [DownShadow],
                               ),
                               padding: EdgeInsets.symmetric(
-                                vertical: 2,
-                                horizontal: 12,
+                                vertical: 4,
+                                horizontal: 8,
                               ),
-                              child: Text(
-                                "SLIDER",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight(550),
-                                ),
+                              child: Row(
+                                spacing: 2,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: List.generate(_totalImages, (index) {
+                                  return AnimatedContainer(
+                                    width: (_currentImageIdx == index) ? 10 : 5,
+                                    height: 5,
+                                    duration: Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                    decoration: BoxDecoration(
+                                      color: (_currentImageIdx == index)
+                                          ? SEEDCOLOR
+                                          : Colors.grey[600],
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  );
+                                }),
                               ),
                             ),
                             Container(
@@ -358,7 +440,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                 horizontal: 12,
                               ),
                               child: Text(
-                                "1/4 Photos",
+                                "${_currentImageIdx + 1}/${_totalImages} Photos",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight(550),
@@ -692,7 +774,11 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                               dynamic _bidder = topBidders[index];
                               return Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: (index == 0)
+                                      ? (true)
+                                            ? Colors.green[100]
+                                            : Colors.red[100]
+                                      : BOXBACKGROUND,
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [DownShadow],
                                 ),
@@ -737,8 +823,10 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                                 (index == 0)
                                                     ? Container(
                                                         decoration: BoxDecoration(
-                                                          color:
-                                                              Colors.green[800],
+                                                          color: (true)
+                                                              ? Colors
+                                                                    .green[800]
+                                                              : Colors.red[800],
                                                           borderRadius:
                                                               BorderRadius.circular(
                                                                 12,
