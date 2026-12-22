@@ -16,7 +16,7 @@ class Items {
   double? durationMinute;
   FILTERS? category;
   Items(
-    User this.user,
+    User? this.user,
     String this.img,
     String this.name,
     String this.desc,

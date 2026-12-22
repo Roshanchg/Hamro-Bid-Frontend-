@@ -1,6 +1,12 @@
+import 'dart:developer';
+
 import 'package:flutter_svg/svg.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/rootPage.dart';
+import 'package:hamro_bid/services/network/errors/APIError.dart';
+import 'package:hamro_bid/services/network/login.dart';
+import 'package:hamro_bid/services/validators.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginForm extends StatefulWidget {
@@ -12,6 +18,9 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
+  String? _emailError;
+  String? _passwordError;
+
   final TextEditingController _emailBoxController = TextEditingController();
   final TextEditingController _passwordBoxController = TextEditingController();
   @override
@@ -54,8 +63,16 @@ class _LoginFormState extends State<LoginForm> {
 
                       child: TextFormField(
                         controller: _emailBoxController,
+                        onChanged: (_) {
+                          if (_emailError != null) {
+                            setState(() {
+                              _emailError = null;
+                            });
+                          }
+                        },
                         decoration: InputDecoration(
                           border: InputBorder.none,
+                          errorText: _emailError,
                           hintText: "abc@company.com",
                           icon: const Icon(
                             Icons.email_outlined,
@@ -109,10 +126,18 @@ class _LoginFormState extends State<LoginForm> {
 
                       child: TextFormField(
                         obscureText: true,
+                        onChanged: (_) {
+                          if (_passwordError != null) {
+                            setState(() {
+                              _passwordError = null;
+                            });
+                          }
+                        },
                         controller: _passwordBoxController,
                         textAlignVertical: TextAlignVertical.center,
                         decoration: InputDecoration(
                           border: InputBorder.none,
+                          errorText: _passwordError,
                           hintText: "●●●●●●●●●",
                           icon: const Icon(
                             Icons.lock_outline,
@@ -141,7 +166,41 @@ class _LoginFormState extends State<LoginForm> {
                     boxShadow: [DownShadow],
                   ),
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      //login submit
+                      final String _email = _emailBoxController.text;
+                      final String _password = _passwordBoxController.text;
+                      final res = await login(_email, _password);
+                      if (!mounted) return;
+                      if (res.ok && res.err == null) {
+                        log("REDIRECTING");
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(builder: (context) => RootPage()),
+                        );
+                      }
+
+                      if (!res.ok && res.err != null) {
+                        final loc = res.err!.loc;
+                        final msgs = res.err!.msg.split("\n");
+                        if (loc != null) {
+                          for (int i = 0; i < loc.length; i++) {
+                            if (loc[i] == "email") {
+                              setState(() {
+                                _emailError = "Invalid Email Address";
+                              });
+                            } else if (loc[i] == "password") {
+                              setState(() {
+                                _passwordError = msgs[i];
+                              });
+                            }
+                          }
+                        } else if (res.err!.loc == null) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(res.err!.msg)));
+                        }
+                      }
+                    },
                     child: Row(
                       spacing: 12,
                       crossAxisAlignment: CrossAxisAlignment.center,

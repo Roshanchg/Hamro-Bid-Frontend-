@@ -20,14 +20,21 @@ class RootPage extends StatefulWidget {
 
 class _RootPageState extends State<RootPage> {
   int _bottomBarActiveIdx = 0;
-
   var pages = [HomePage(), WatchListPage(), MyBiddingPage(), ProfilePage()];
 
   int _activePageIdx = 0;
   @override
   void initState() {
     super.initState();
-    if (!isAuthenticated()) {
+    _checkAuth();
+  }
+
+  Future<void> _checkAuth() async {
+    final ok = await isAuthenticated();
+    log(ok.toString());
+    if (!mounted) return;
+
+    if (!ok) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Navigator.pushReplacement(
           context,

@@ -41,7 +41,7 @@ class _WatchListPageState extends State<WatchListPage> {
 
   void _fillItems() {
     Items item = Items(
-      User.instance,
+      null,
       "",
       "Bajaj Pulsar 220",
       "A branc new bike from nepal",

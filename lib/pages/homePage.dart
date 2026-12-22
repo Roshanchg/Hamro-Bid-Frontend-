@@ -36,7 +36,7 @@ class _HomePageState extends State<HomePage> {
 
   void _getCurrentListing() {
     Items item = Items(
-      User.instance,
+      null,
       "",
       "Bajaj Pulsar 220",
       "A branc new bike from nepal",
