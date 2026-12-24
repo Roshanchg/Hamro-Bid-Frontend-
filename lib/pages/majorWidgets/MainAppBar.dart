@@ -1,7 +1,10 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:hamro_bid/services/auth.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:material_ui/material_ui.dart';
-
-
 
 AppBar mainAppBar() {
   return AppBar(
@@ -29,7 +32,26 @@ AppBar mainAppBar() {
           style: TextButton.styleFrom(padding: EdgeInsets.all(0)),
           onPressed: () {},
 
-          child: Image.asset("assets/images/logo.png"),
+          child: CircleAvatar(
+            radius: 24,
+            child: ClipOval(
+              child: CachedNetworkImage(
+                imageUrl: "${Api.pfp}/${Session.current?.id}",
+                fit: BoxFit.cover,
+                width: 48,
+                height: 48,
+                placeholder: (context, url) {
+                  return const Icon(Icons.person);
+                },
+                errorListener: (value) {
+                  log(value.toString());
+                },
+                errorWidget: (context, url, error) {
+                  return const Icon(Icons.person);
+                },
+              ),
+            ),
+          ),
         ),
       ),
     ],

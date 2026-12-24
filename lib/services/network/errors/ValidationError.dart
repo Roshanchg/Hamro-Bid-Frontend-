@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 class ValidationError {
   final String type;

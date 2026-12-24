@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:hamro_bid/services/network/errors/InternalError.dart';
 import 'package:hamro_bid/services/network/errors/NotFoundError.dart';
@@ -12,7 +11,12 @@ class APIError {
   APIError({required this.error_type, required this.msg, this.loc});
 
   factory APIError.from(int status_code, String body) {
-    final bjson = jsonDecode(body);
+    var bjson;
+    try {
+      bjson = jsonDecode(body);
+    } catch (_) {
+      return APIError(error_type: "Unknown", msg: "Unexcpected Error Occured");
+    }
     switch (status_code) {
       case 422:
         final detail = bjson["detail"];

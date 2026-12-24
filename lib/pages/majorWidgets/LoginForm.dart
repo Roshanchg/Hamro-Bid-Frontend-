@@ -170,6 +170,22 @@ class _LoginFormState extends State<LoginForm> {
                       //login submit
                       final String _email = _emailBoxController.text;
                       final String _password = _passwordBoxController.text;
+
+                      if (!isValidEmail(_email) ||
+                          !isValidPassword(_password)) {
+                        if (!isValidEmail(_email)) {
+                          setState(() {
+                            _emailError = "Too Short Email. Must be > 2";
+                          });
+                        }
+                        if (!isValidPassword(_password)) {
+                          setState(() {
+                            _passwordError = "Too Short Password. Must be > 7";
+                          });
+                        }
+                        return;
+                      }
+
                       final res = await login(_email, _password);
                       if (!mounted) return;
                       if (res.ok && res.err == null) {

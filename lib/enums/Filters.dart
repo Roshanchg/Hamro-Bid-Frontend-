@@ -61,15 +61,15 @@ extension FiltersExtension on FILTERS {
       case FILTERS.ALL:
         return null;
       case FILTERS.PHONE:
-        return CATEGORIES.PHONE;
+        return CATEGORIES.phone;
       case FILTERS.BIKES:
-        return CATEGORIES.BIKES;
+        return CATEGORIES.bikes;
 
       case FILTERS.LAPTOPS:
-        return CATEGORIES.LAPTOPS;
+        return CATEGORIES.laptops;
 
       case FILTERS.OTHERS:
-        return CATEGORIES.OTHERS;
+        return CATEGORIES.others;
     }
   }
 }

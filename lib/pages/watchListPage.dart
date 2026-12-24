@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/classes/Items.dart';
-import 'package:hamro_bid/classes/User.dart';
 import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
@@ -31,7 +30,7 @@ class _WatchListPageState extends State<WatchListPage> {
   );
   final List<DropdownMenuItem> _filterOptions = [];
   int _selectedFilter = 0;
-  List<Items> _wishedItems = [];
+  List<PublicItems> _wishedItems = [];
   @override
   void initState() {
     super.initState();
@@ -40,24 +39,24 @@ class _WatchListPageState extends State<WatchListPage> {
   }
 
   void _fillItems() {
-    Items item = Items(
-      null,
-      "",
-      "Bajaj Pulsar 220",
-      "A branc new bike from nepal",
-      "Good",
-      1_000_000,
-      2_000_000,
-      10_000,
-      60,
-      FILTERS.BIKES,
-    );
-    _wishedItems.add(item);
-    _wishedItems.add(item);
-    _wishedItems.add(item);
-    _wishedItems.add(item);
-    _wishedItems.add(item);
-    setState(() {});
+    // Items item = Items(
+    //   null,
+    //   "",
+    //   "Bajaj Pulsar 220",
+    //   "A branc new bike from nepal",
+    //   "Good",
+    //   1_000_000,
+    //   2_000_000,
+    //   10_000,
+    //   60,
+    //   FILTERS.BIKES,
+    // );
+    // _wishedItems.add(item);
+    // _wishedItems.add(item);
+    // _wishedItems.add(item);
+    // _wishedItems.add(item);
+    // _wishedItems.add(item);
+    // setState(() {});
   }
 
   @override

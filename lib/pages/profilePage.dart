@@ -1,6 +1,14 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/loginPage.dart';
+import 'package:hamro_bid/pages/rootPage.dart';
+import 'package:hamro_bid/services/auth.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
+import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -56,21 +64,33 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   color: Colors.green,
                 ),
-                child: ClipOval(
-                  child: Image.asset(
-                    "assets/images/logo.png",
-                    fit: BoxFit.cover,
-                    height: 100,
-                    width: 100,
+                child: CircleAvatar(
+                  radius: 24,
+                  child: ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl: "${Api.pfp}/${Session.current?.id}",
+                      fit: BoxFit.cover,
+                      width: 100,
+                      height: 100,
+                      placeholder: (context, url) {
+                        return const Icon(Icons.person);
+                      },
+                      errorListener: (value) {
+                        log(value.toString());
+                      },
+                      errorWidget: (context, url, error) {
+                        return const Icon(Icons.person);
+                      },
+                    ),
                   ),
                 ),
               ),
               Text(
-                "Roshan Chaulagain",
+                Session.current!.name,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight(750)),
               ),
               Text(
-                "chgroshan6@gmail.com",
+                Session.current!.email,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight(450),
@@ -85,7 +105,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 padding: EdgeInsets.symmetric(vertical: 4, horizontal: 20),
 
                 child: Text(
-                  "● member since 2018",
+                  "● member since ${formatLocal(Session.current!.createdAt, monthName: true)}",
                   style: TextStyle(fontSize: 14, color: Colors.black87),
                 ),
               ),
@@ -382,7 +402,13 @@ class _ProfilePageState extends State<ProfilePage> {
             backgroundColor: const Color.fromARGB(255, 249, 220, 223),
           ),
 
-          onPressed: () {},
+          onPressed: () async {
+            await logout();
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => LoginPage()),
+            );
+          },
           child: const Row(
             spacing: 8,
             mainAxisAlignment: MainAxisAlignment.center,

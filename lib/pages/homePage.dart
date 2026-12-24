@@ -1,10 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/classes/Items.dart';
-import 'package:hamro_bid/classes/User.dart';
+import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
+import 'package:hamro_bid/services/network/getBiddableItems.dart';
+import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -20,7 +23,7 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _searchTextCtlr = TextEditingController();
   int _selectedFilterIdx = 0;
   final bool _isLoading = false;
-  final List<Items> _currentItems = [];
+  List<PublicItems> _currentItems = [];
 
   @override
   void initState() {
@@ -34,24 +37,16 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  void _getCurrentListing() {
-    Items item = Items(
-      null,
-      "",
-      "Bajaj Pulsar 220",
-      "A branc new bike from nepal",
-      "Good",
-      1_000_000,
-      2_000_000,
-      10_000,
-      60,
-      FILTERS.BIKES,
-    );
-    _currentItems.add(item);
-    _currentItems.add(item);
-    _currentItems.add(item);
-    _currentItems.add(item);
-    _currentItems.add(item);
+  void _getCurrentListing() async {
+    try {
+      _currentItems = await getBiddableItems();
+    } catch (_) {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+      );
+    }
     setState(() {});
   }
 
@@ -141,6 +136,435 @@ class _HomePageState extends State<HomePage> {
       ],
     );
   }
+
+  Widget _buildCard(int index) {
+    PublicItems _current = _currentItems[index];
+    return (index == 0)
+        ? Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [DownShadow],
+            ),
+            child: Column(
+              children: [
+                Container(
+                  height: 215,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    children: [
+                      Image.asset(
+                        "assets/images/bike_img.jpg",
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                      Container(
+                        decoration: BoxDecoration(),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 12,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                vertical: 2,
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                "● LIVE",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight(650),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  alignment: AlignmentGeometry.center,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 2,
+                                    horizontal: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: SECONDARYCOLOR,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.timer_outlined,
+                                        color: SEEDCOLOR,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        "Ends in ",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight(550),
+                                        ),
+                                      ),
+                                      Text(
+                                        "${1}m ${20}s",
+                                        style: TextStyle(
+                                          color: Colors.orange[200],
+                                          fontWeight: FontWeight(650),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _current.title,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight(650),
+                            ),
+                          ),
+                          Text(
+                            _current.condition.DisplayName,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight(450),
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: BOXBACKGROUND,
+                        ),
+                        onPressed: () {},
+                        icon: Icon(CupertinoIcons.heart),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsGeometry.symmetric(horizontal: 12),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 7,
+                        horizontal: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color: BOXBACKGROUND,
+                        boxShadow: [DownShadow],
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "CURRENT HIGHEST",
+                                style: TextStyle(
+                                  fontWeight: FontWeight(650),
+                                  color: Colors.grey[800],
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                (_current.currentPrice == null)
+                                    ? "Rs. ${prettyAmountI(_current.startingBid - _current.incrementAmount)}"
+                                    : "Rs. ${prettyAmountI(_current.currentPrice!)}",
+                                style: TextStyle(
+                                  fontWeight: FontWeight(1000),
+                                  fontSize: 24,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.trending_up,
+                                    color: Colors.green[800],
+                                  ),
+                                  Text(
+                                    " 47  bids placed",
+                                    style: TextStyle(
+                                      color: Colors.green[800],
+                                      fontWeight: FontWeight(650),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: SEEDCOLOR,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: SEEDCOLOR,
+                                  offset: Offset.fromDirection(1.5, 2),
+                                  blurRadius: 2,
+                                ),
+                              ],
+                            ),
+                            padding: EdgeInsets.symmetric(horizontal: 4),
+                            child: IconButton(
+                              onPressed: () {},
+                              icon: const Row(
+                                children: [
+                                  Icon(
+                                    Icons.gavel,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                  Text(
+                                    "  Place Bid",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight(750),
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          )
+        : Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [DownShadow],
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 150,
+                  decoration: BoxDecoration(color: Colors.blue),
+                  child: Stack(
+                    children: [
+                      Image.asset(
+                        "assets/images/bike_img.jpg",
+                        fit: BoxFit.cover,
+                        height: double.maxFinite,
+                        width: double.maxFinite,
+                      ),
+                      Padding(
+                        padding: EdgeInsetsGeometry.directional(
+                          start: 8,
+                          end: 8,
+                          bottom: 8,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.red[800],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 1,
+                                  ),
+                                  child: Text(
+                                    "● LIVE",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight(750),
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                                IconButton(
+                                  constraints: BoxConstraints(
+                                    maxHeight: 30,
+                                    maxWidth: 30,
+                                  ),
+                                  onPressed: () {},
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    iconSize: 18,
+                                  ),
+                                  alignment: Alignment.center,
+                                  icon: Icon(
+                                    CupertinoIcons.heart,
+                                    color: Colors.grey[800],
+                                    size: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: SECONDARYCOLOR,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 2,
+                                    horizontal: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 4,
+                                    children: [
+                                      Icon(
+                                        Icons.alarm,
+                                        color: Colors.orange[900],
+                                        size: 18,
+                                      ),
+                                      Text(
+                                        "04:05",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight(550),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _current.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight(650),
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "CURRENT BIDS",
+                            style: TextStyle(
+                              fontWeight: FontWeight(550),
+                              fontSize: 12,
+                              color: Colors.grey[700],
+                            ),
+                          ),
+                          Text(
+                            "${12} bids",
+                            style: TextStyle(
+                              color: Colors.green[900],
+                              fontWeight: FontWeight(800),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        (_current.currentPrice == null)
+                            ? "Rs. ${prettyAmountI(_current.startingBid - _current.incrementAmount)}"
+                            : "Rs. ${prettyAmountI(_current.currentPrice!)}",
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black,
+                          fontWeight: FontWeight(800),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: BOXBACKGROUND,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: TextButton(
+                          onPressed: () {},
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            overlayColor: Colors.transparent,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 8,
+                            children: [
+                              Icon(
+                                Icons.add_circle_outline,
+                                color: Colors.black,
+                              ),
+                              Text(
+                                "Bid Rs. ${(_current.currentPrice != null) ? _current.currentPrice! + _current.incrementAmount : _current.startingBid}",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight(850),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+  }
 }
 
 Widget _getFilterButtons(
@@ -181,422 +605,4 @@ Widget _getFilterButtons(
       ),
     ),
   );
-}
-
-Widget _buildCard(int index) {
-  return (index == 0)
-      ? Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [DownShadow],
-          ),
-          child: Column(
-            children: [
-              Container(
-                height: 215,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  children: [
-                    Image.asset(
-                      "assets/images/bike_img.jpg",
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                    Container(
-                      decoration: BoxDecoration(),
-                      padding: EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 12,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: 2,
-                              horizontal: 12,
-                            ),
-                            child: Text(
-                              "● LIVE",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight(650),
-                              ),
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Container(
-                                alignment: AlignmentGeometry.center,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 2,
-                                  horizontal: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: SECONDARYCOLOR,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.timer_outlined,
-                                      color: SEEDCOLOR,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      "Ends in ",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight(550),
-                                      ),
-                                    ),
-                                    Text(
-                                      "${1}m ${20}s",
-                                      style: TextStyle(
-                                        color: Colors.orange[200],
-                                        fontWeight: FontWeight(650),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Bajaj Pulsar NS 125",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight(650),
-                          ),
-                        ),
-                        Text(
-                          "${180}k km  •  Mint Condition",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight(450),
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      style: TextButton.styleFrom(
-                        backgroundColor: BOXBACKGROUND,
-                      ),
-                      onPressed: () {},
-                      icon: Icon(CupertinoIcons.heart),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsetsGeometry.symmetric(horizontal: 12),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 7, horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: BOXBACKGROUND,
-                      boxShadow: [DownShadow],
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "CURRENT HIGHEST",
-                              style: TextStyle(
-                                fontWeight: FontWeight(650),
-                                color: Colors.grey[800],
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              "Rs. 1,80,000",
-                              style: TextStyle(
-                                fontWeight: FontWeight(1000),
-                                fontSize: 24,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.trending_up,
-                                  color: Colors.green[800],
-                                ),
-                                Text(
-                                  " 47  bids placed",
-                                  style: TextStyle(
-                                    color: Colors.green[800],
-                                    fontWeight: FontWeight(650),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: SEEDCOLOR,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: SEEDCOLOR,
-                                offset: Offset.fromDirection(1.5, 2),
-                                blurRadius: 2,
-                              ),
-                            ],
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: IconButton(
-                            onPressed: () {},
-                            icon: const Row(
-                              children: [
-                                Icon(
-                                  Icons.gavel,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                                Text(
-                                  "  Place Bid",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight(750),
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        )
-      : Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [DownShadow],
-            borderRadius: BorderRadius.circular(12),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 150,
-                decoration: BoxDecoration(color: Colors.blue),
-                child: Stack(
-                  children: [
-                    Image.asset(
-                      "assets/images/bike_img.jpg",
-                      fit: BoxFit.cover,
-                      height: double.maxFinite,
-                      width: double.maxFinite,
-                    ),
-                    Padding(
-                      padding: EdgeInsetsGeometry.directional(
-                        start: 8,
-                        end: 8,
-                        bottom: 8,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.red[800],
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 1,
-                                ),
-                                child: Text(
-                                  "● LIVE",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight(750),
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              IconButton(
-                                constraints: BoxConstraints(
-                                  maxHeight: 30,
-                                  maxWidth: 30,
-                                ),
-                                onPressed: () {},
-                                style: TextButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  iconSize: 18,
-                                ),
-                                alignment: Alignment.center,
-                                icon: Icon(
-                                  CupertinoIcons.heart,
-                                  color: Colors.grey[800],
-                                  size: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: SECONDARYCOLOR,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 2,
-                                  horizontal: 8,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 4,
-                                  children: [
-                                    Icon(
-                                      Icons.alarm,
-                                      color: Colors.orange[900],
-                                      size: 18,
-                                    ),
-                                    Text(
-                                      "04:05",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight(550),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Bajaj Pulsar NS card",
-                      style: TextStyle(
-                        fontWeight: FontWeight(650),
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "CURRENT BIDS",
-                          style: TextStyle(
-                            fontWeight: FontWeight(550),
-                            fontSize: 12,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                        Text(
-                          "${12} bids",
-                          style: TextStyle(
-                            color: Colors.green[900],
-                            fontWeight: FontWeight(800),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      "Rs. ${25000}",
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.black,
-                        fontWeight: FontWeight(800),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: BOXBACKGROUND,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextButton(
-                        onPressed: () {},
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          overlayColor: Colors.transparent,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 8,
-                          children: [
-                            Icon(Icons.add_circle_outline, color: Colors.black),
-                            Text(
-                              "Bid Rs. ${25}k",
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 17,
-                                fontWeight: FontWeight(850),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
 }

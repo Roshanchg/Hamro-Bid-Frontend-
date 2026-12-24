@@ -2,6 +2,7 @@ import "dart:convert";
 import "dart:developer";
 
 import "package:hamro_bid/classes/User.dart";
+import "package:hamro_bid/classes/UserCache.dart";
 import "package:hamro_bid/services/auth.dart";
 import "package:hamro_bid/services/jwt.dart";
 import "package:hamro_bid/services/network/errors/APIError.dart";
@@ -23,17 +24,17 @@ Future<({bool ok, APIError? err})> login(String email, String password) async {
       final String accessToken = cl[0].split(";")[0].trim().split("=")[1];
       final String refreshToken = cl[1].split(";")[0].trim().split("=")[1];
       final body = jsonDecode(response.body);
-      Session.set(User.fromJson(body["user"]));
-      log(Session.isAuthenticated.toString());
-      log(TokenStore.access().toString());
-      // TokenStore.clear();
-      // TokenStore.save(accessToken, refreshToken);
+      User user = User.fromJson(body["user"]);
+      Session.set(u: user, accessToken: accessToken);
+      UserCache.save(user);
+      TokenStore.clear();
+      TokenStore.save(accessToken, refreshToken);
       return (ok: true, err: null);
     } on Exception {
       return (
         ok: false,
         err: APIError(
-          error_type: "Frontend Error",
+          error_type: "Client Error",
           msg: "Unable to store jwt tokens.",
         ),
       );
