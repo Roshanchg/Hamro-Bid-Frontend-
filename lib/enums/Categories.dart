@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-enum CATEGORIES { phone, bikes, laptops, others }
+enum CATEGORIES { phone, bike, laptop, other }
 
 extension CategoriesExtension on CATEGORIES {
   String get DisplayName {
     switch (this) {
       case CATEGORIES.phone:
         return "Phone";
-      case CATEGORIES.bikes:
+      case CATEGORIES.bike:
         return "Bike";
 
-      case CATEGORIES.laptops:
+      case CATEGORIES.laptop:
         return "Laptop";
 
-      case CATEGORIES.others:
+      case CATEGORIES.other:
         return "Other";
     }
   }
@@ -23,13 +23,13 @@ extension CategoriesExtension on CATEGORIES {
       case CATEGORIES.phone:
         return Icons.phone_android;
 
-      case CATEGORIES.bikes:
+      case CATEGORIES.bike:
         return Icons.pedal_bike_sharp;
 
-      case CATEGORIES.laptops:
+      case CATEGORIES.laptop:
         return Icons.laptop;
 
-      case CATEGORIES.others:
+      case CATEGORIES.other:
         return Icons.menu_book_outlined;
     }
   }
@@ -38,13 +38,13 @@ extension CategoriesExtension on CATEGORIES {
     switch (this) {
       case CATEGORIES.phone:
         return "Smartphones, Tablets, etc";
-      case CATEGORIES.bikes:
+      case CATEGORIES.bike:
         return "MotorBike, bicycles, etc";
 
-      case CATEGORIES.laptops:
+      case CATEGORIES.laptop:
         return "Laptop, Macbooks, etc";
 
-      case CATEGORIES.others:
+      case CATEGORIES.other:
         return "Other misc items";
     }
   }

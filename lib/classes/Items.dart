@@ -139,3 +139,63 @@ class OwnedItems extends PublicItems {
     currentBidder: currentBidder,
   );
 }
+
+class ActiveBidItem extends PublicItems {
+  final int myTopBid;
+
+  ActiveBidItem({
+    required super.id,
+    super.sellerId,
+    required super.title,
+    super.desc,
+    required super.condition,
+    required super.category,
+    required super.startingBid,
+    required super.incrementAmount,
+    required super.createdAt,
+    required super.endTime,
+    super.currentPrice,
+    super.sellerName,
+    super.imageFilenames,
+    required this.myTopBid,
+  });
+
+  factory ActiveBidItem.fromJson(Map<String, dynamic> j) {
+    final base = PublicItems.fromJson(j);
+    return ActiveBidItem(
+      id: base.id,
+      sellerId: base.sellerId,
+      title: base.title,
+      desc: base.desc,
+      condition: base.condition,
+      category: base.category,
+      startingBid: base.startingBid,
+      incrementAmount: base.incrementAmount,
+      createdAt: base.createdAt,
+      endTime: base.endTime,
+      currentPrice: base.currentPrice,
+      sellerName: base.sellerName,
+      imageFilenames: base.imageFilenames,
+      myTopBid: j["my_top_bid"] as int,
+    );
+  }
+
+  @override
+  ActiveBidItem copyWith({int? currentPrice, DateTime? endTime}) =>
+      ActiveBidItem(
+        id: id,
+        sellerId: sellerId,
+        title: title,
+        desc: desc,
+        condition: condition,
+        category: category,
+        startingBid: startingBid,
+        incrementAmount: incrementAmount,
+        createdAt: createdAt,
+        endTime: endTime ?? this.endTime,
+        currentPrice: currentPrice ?? this.currentPrice,
+        sellerName: sellerName,
+        imageFilenames: imageFilenames,
+        myTopBid: myTopBid,
+      );
+}

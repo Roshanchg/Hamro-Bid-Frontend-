@@ -23,7 +23,6 @@ Future<List<WatchlistItems>> getMyWatchlists({
       if (token != null) "Cookie": "access_token=$token",
     },
   );
-  log(res.body);
   if (res.statusCode == 401 && retry) {
     final _resRef = await refreshAuth();
     if (_resRef.ok) {

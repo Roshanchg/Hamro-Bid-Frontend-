@@ -1,20 +1,29 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
+import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WonAndLostCard extends StatefulWidget {
+  final String id;
   final String name;
   final String img;
   final String condition;
-  final double yourBid;
-  final double topBid;
+  final int yourBid;
+  final int topBid;
+  final DateTime endTime;
   const WonAndLostCard({
     super.key,
+    required this.id,
     required this.name,
     required this.img,
     required this.condition,
     required this.yourBid,
     required this.topBid,
+    required this.endTime,
   });
   @override
   State<StatefulWidget> createState() {
@@ -58,11 +67,20 @@ class _WonAndLostCardState extends State<WonAndLostCard> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Image.asset(
-                  "assets/images/bike_img.jpg",
-                  height: 100,
-                  width: 100,
+                child: CachedNetworkImage(
+                  imageUrl: "${Api.itemImage}${widget.img}",
                   fit: BoxFit.cover,
+                  width: 100,
+                  height: 100,
+                  placeholder: (context, url) {
+                    return const Icon(Icons.device_unknown);
+                  },
+                  errorListener: (value) {
+                    log(value.toString());
+                  },
+                  errorWidget: (context, url, error) {
+                    return const Icon(Icons.device_unknown);
+                  },
                 ),
               ),
               Expanded(
@@ -113,7 +131,7 @@ class _WonAndLostCardState extends State<WonAndLostCard> {
                                 color: Colors.grey[850],
                               ),
                               Text(
-                                "closed 7 Dec",
+                                "closed ${formatLocal(widget.endTime, monthName: true)}",
                                 style: TextStyle(
                                   color: Colors.grey[850],
                                   fontWeight: FontWeight(450),
@@ -133,7 +151,7 @@ class _WonAndLostCardState extends State<WonAndLostCard> {
                       ),
                     ),
                     Text(
-                      "${widget.condition} Condition",
+                      widget.condition,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight(450),

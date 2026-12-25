@@ -63,13 +63,13 @@ extension FiltersExtension on FILTERS {
       case FILTERS.PHONE:
         return CATEGORIES.phone;
       case FILTERS.BIKES:
-        return CATEGORIES.bikes;
+        return CATEGORIES.bike;
 
       case FILTERS.LAPTOPS:
-        return CATEGORIES.laptops;
+        return CATEGORIES.laptop;
 
       case FILTERS.OTHERS:
-        return CATEGORIES.others;
+        return CATEGORIES.other;
     }
   }
 }

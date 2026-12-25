@@ -6,7 +6,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/loginPage.dart';
+import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/services/auth.dart';
+import 'package:hamro_bid/services/network/getStates.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +25,13 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
+    _loadinfo();
+  }
+
+  Future<void> _loadinfo() async {
+    await UserStatsStore.load();
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
@@ -131,7 +140,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   children: [
                     Text(
-                      "3",
+                      (UserStatsStore.stats == null)
+                          ? "0"
+                          : UserStatsStore.stats!.activeListings.toString(),
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight(700),
@@ -163,7 +174,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   children: [
                     Text(
-                      "12",
+                      (UserStatsStore.stats == null)
+                          ? "0"
+                          : UserStatsStore.stats!.activeBids.toString(),
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight(700),
@@ -194,7 +207,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "2",
+                      (UserStatsStore.stats == null)
+                          ? "0"
+                          : UserStatsStore.stats!.wins.toString(),
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight(700),
@@ -238,7 +253,12 @@ class _ProfilePageState extends State<ProfilePage> {
                   spacing: 12,
                   children: [
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        activePage.value = -1;
+
+                        activePage.value = 2;
+                        myBidsActiveIdx.value = 0;
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -269,8 +289,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const Text(
-                                    "3 active auctions",
+                                  Text(
+                                    "${(UserStatsStore.stats == null) ? 0 : UserStatsStore.stats!.activeBids} active bidded items",
                                     style: TextStyle(
                                       color: Color(0x88000000),
                                       fontSize: 12,
@@ -289,7 +309,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
 
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        log("SECOND");
+                        activePage.value = -1;
+                        activePage.value = 2;
+                        myBidsActiveIdx.value = 3;
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -321,7 +346,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                     ),
                                   ),
                                   Text(
-                                    "3 active auctions",
+                                    "${(UserStatsStore.stats == null) ? 0 : UserStatsStore.stats!.activeListings} active listings",
                                     style: TextStyle(
                                       color: Color(0x88000000),
                                       fontSize: 12,
@@ -340,7 +365,10 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
 
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        activePage.value = 1;
+                        myBidsActiveIdx.value = 0;
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -371,8 +399,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const Text(
-                                    "8 items tracked",
+                                  Text(
+                                    "${(UserStatsStore.stats == null) ? 0 : UserStatsStore.stats!.watchlists} watchlist items",
                                     style: TextStyle(
                                       color: Color(0x88000000),
                                       fontSize: 12,

@@ -1,22 +1,31 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MyAuctionCard extends StatefulWidget {
+  final String id;
   final String name;
   final String img;
   final String condition;
-  final double startingPrice;
-  final double topBid;
+  final int startingPrice;
+  final int topBid;
   final bool finished;
+  final DateTime endtime;
   const MyAuctionCard({
     super.key,
+    required this.id,
     required this.name,
     required this.img,
     required this.condition,
     required this.startingPrice,
     required this.topBid,
     required this.finished,
+    required this.endtime,
   });
   @override
   State<StatefulWidget> createState() {
@@ -56,11 +65,20 @@ class _MyAuctionCardState extends State<MyAuctionCard> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Image.asset(
-                  "assets/images/bike_img.jpg",
-                  height: 100,
-                  width: 100,
+                child: CachedNetworkImage(
+                  imageUrl: "${Api.itemImage}${widget.img}",
                   fit: BoxFit.cover,
+                  width: 100,
+                  height: 100,
+                  placeholder: (context, url) {
+                    return const Icon(Icons.device_unknown);
+                  },
+                  errorListener: (value) {
+                    log(value.toString());
+                  },
+                  errorWidget: (context, url, error) {
+                    return const Icon(Icons.device_unknown);
+                  },
                 ),
               ),
               Expanded(
@@ -118,9 +136,9 @@ class _MyAuctionCardState extends State<MyAuctionCard> {
                                         fontWeight: FontWeight(650),
                                       ),
                                     )
-                                  : Text(
-                                      "0h 20m ",
-                                      style: TextStyle(
+                                  : CountdownText(
+                                      endTime: widget.endtime,
+                                      textStyle: TextStyle(
                                         color: Colors.grey[850],
                                         fontWeight: FontWeight(650),
                                       ),

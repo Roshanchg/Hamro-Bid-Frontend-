@@ -1,22 +1,31 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MyBidsCard extends StatefulWidget {
+  final String id;
   final String name;
   final String img;
   final String condition;
-  final double yourBid;
-  final double topBid;
-  final double bidIncrement;
+  final int yourBid;
+  final int topBid;
+  final int bidIncrement;
+  final DateTime endtime;
   const MyBidsCard({
     super.key,
+    required this.id,
     required this.name,
     required this.img,
     required this.condition,
     required this.yourBid,
     required this.topBid,
     required this.bidIncrement,
+    required this.endtime,
   });
   @override
   State<StatefulWidget> createState() {
@@ -60,11 +69,20 @@ class _MyBidsCardState extends State<MyBidsCard> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Image.asset(
-                  "assets/images/bike_img.jpg",
-                  height: 100,
-                  width: 100,
+                child: CachedNetworkImage(
+                  imageUrl: "${Api.itemImage}${widget.img}",
                   fit: BoxFit.cover,
+                  width: 100,
+                  height: 100,
+                  placeholder: (context, url) {
+                    return const Icon(Icons.device_unknown);
+                  },
+                  errorListener: (value) {
+                    log(value.toString());
+                  },
+                  errorWidget: (context, url, error) {
+                    return const Icon(Icons.device_unknown);
+                  },
                 ),
               ),
               Expanded(
@@ -114,9 +132,9 @@ class _MyBidsCardState extends State<MyBidsCard> {
                                 size: 16,
                                 color: Colors.red[900],
                               ),
-                              Text(
-                                "0h 20m ",
-                                style: TextStyle(
+                              CountdownText(
+                                endTime: widget.endtime,
+                                textStyle: TextStyle(
                                   color: Colors.red[900],
                                   fontWeight: FontWeight(650),
                                 ),

@@ -7,6 +7,7 @@ import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/majorWidgets/MainAppBar.dart';
 import 'package:hamro_bid/pages/majorWidgets/MainBottomNav.dart';
 import 'package:hamro_bid/pages/myBidsPage.dart';
+import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/pages/profilePage.dart';
 import 'package:hamro_bid/pages/watchListPage.dart';
 import 'package:hamro_bid/services/auth.dart';
@@ -32,7 +33,25 @@ class _RootPageState extends State<RootPage> {
   @override
   void initState() {
     super.initState();
+    activePage.addListener(_onPageChanged);
     _checkAuth();
+  }
+
+  void _onPageChanged() {
+    if (!mounted) return;
+    if (activePage.value == -1) {
+      return;
+    }
+    setState(() {
+      _activePageIdx = activePage.value;
+      _bottomBarActiveIdx = _activePageIdx;
+    });
+  }
+
+  @override
+  void dispose() {
+    activePage.removeListener(_onPageChanged);
+    super.dispose();
   }
 
   Future<void> _checkAuth() async {
@@ -89,7 +108,6 @@ class _RootPageState extends State<RootPage> {
                 child: MainBottomNav(
                   activeIndex: _bottomBarActiveIdx,
                   onTap: (idx) {
-                    log("IDX: ${_bottomBarActiveIdx}");
                     setState(() {
                       _bottomBarActiveIdx = idx;
                       _activePageIdx = _bottomBarActiveIdx;

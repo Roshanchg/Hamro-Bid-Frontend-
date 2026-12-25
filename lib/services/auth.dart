@@ -1,6 +1,7 @@
 import "package:hamro_bid/classes/User.dart";
 import "package:hamro_bid/classes/UserCache.dart";
 import "package:hamro_bid/services/jwt.dart";
+import "package:hamro_bid/services/network/getStates.dart";
 
 Future<bool> isAuthenticated() async {
   return Session.isAuthenticated;
@@ -23,5 +24,6 @@ class Session {
 Future<void> logout() async {
   Session.clear();
   UserCache.clear();
+  UserStatsStore.clear();
   TokenStore.clear();
 }

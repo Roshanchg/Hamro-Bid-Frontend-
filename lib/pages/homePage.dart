@@ -1,5 +1,9 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/classes/Items.dart';
+import 'package:hamro_bid/enums/Categories.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
@@ -9,6 +13,7 @@ import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
 import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/getBiddableItems.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -30,22 +35,34 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _getCurrentListing();
+    _getCurrentListing(null);
   }
 
   void _onFilterSelect(int idx) {
     if (!mounted) return;
     setState(() {
+      _isLoading = true;
       _selectedFilterIdx = idx;
     });
+    _getCurrentListing(FILTERS.values.elementAt(_selectedFilterIdx).ToCat);
   }
 
-  void _getCurrentListing() async {
+  void _getCurrentListing(CATEGORIES? cat) async {
     try {
-      _currentItems = await getBiddableItems();
+      String? catstr;
+      if (cat == null) {
+        catstr = null;
+      } else {
+        catstr = cat.name;
+      }
+      _currentItems = await getBiddableItems(cat: catstr);
       await WatchlistStore.load();
       if (!mounted) return;
-    } catch (_) {
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      log(e.toString());
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -169,10 +186,22 @@ class _HomePageState extends State<HomePage> {
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
                     children: [
-                      Image.asset(
-                        "assets/images/bike_img.jpg",
+                      CachedNetworkImage(
+                        imageUrl:
+                            "${Api.itemImage}${_current.imageFilenames[0]}",
                         width: double.infinity,
+                        height: double.infinity,
                         fit: BoxFit.cover,
+
+                        placeholder: (context, url) {
+                          return const Icon(Icons.device_unknown);
+                        },
+                        errorListener: (value) {
+                          log(value.toString());
+                        },
+                        errorWidget: (context, url, error) {
+                          return const Icon(Icons.device_unknown);
+                        },
                       ),
                       Container(
                         decoration: BoxDecoration(),
@@ -333,7 +362,7 @@ class _HomePageState extends State<HomePage> {
                                     color: Colors.green[800],
                                   ),
                                   Text(
-                                    " 47  bids placed",
+                                    "Rs. ${_current.incrementAmount} Increment",
                                     style: TextStyle(
                                       color: Colors.green[800],
                                       fontWeight: FontWeight(650),
@@ -513,7 +542,7 @@ class _HomePageState extends State<HomePage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "CURRENT BIDS",
+                            "Min Inc",
                             style: TextStyle(
                               fontWeight: FontWeight(550),
                               fontSize: 12,
@@ -521,7 +550,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ),
                           Text(
-                            "${12} bids",
+                            "Rs. ${_current.incrementAmount}",
                             style: TextStyle(
                               color: Colors.green[900],
                               fontWeight: FontWeight(800),

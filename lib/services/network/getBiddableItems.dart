@@ -8,12 +8,21 @@ import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:http/http.dart' as http;
 
 Future<List<PublicItems>> getBiddableItems({
+  String? cat,
   int limit = 10,
   int offset = 0,
   bool retry = true,
 }) async {
-  final uri = Uri.parse(Api.items)
-      .replace(queryParameters: {"limit": "$limit", "offset": "$offset"});
+  final uri = (cat == null)
+      ? Uri.parse(Api.items)
+            .replace(queryParameters: {"limit": "$limit", "offset": "$offset"})
+      : Uri.parse(Api.items).replace(
+          queryParameters: {
+            "limit": "$limit",
+            "offset": "$offset",
+            "category": cat,
+          },
+        );
   final token = Session.accessToken;
   final res = await http.get(
     uri,

@@ -6,7 +6,13 @@ import 'package:material_ui/material_ui.dart';
 class CountdownText extends StatefulWidget {
   final DateTime endTime;
   final void Function()? onEnded;
-  const CountdownText({super.key, required this.endTime, this.onEnded});
+  final TextStyle? textStyle;
+  const CountdownText({
+    super.key,
+    required this.endTime,
+    this.onEnded,
+    this.textStyle,
+  });
 
   @override
   State<CountdownText> createState() => _CountdownTextState();
@@ -42,7 +48,9 @@ class _CountdownTextState extends State<CountdownText> {
     }
     return Text(
       _format(remaining),
-      style: TextStyle(color: SEEDBG, fontWeight: FontWeight(550)),
+      style: (widget.textStyle != null)
+          ? widget.textStyle
+          : TextStyle(color: SEEDBG, fontWeight: FontWeight(550)),
     );
   }
 

@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/classes/WatchlistItem.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
@@ -7,6 +10,7 @@ import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/getMyWatchlists.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -145,10 +149,21 @@ class _WatchListPageState extends State<WatchListPage> {
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
-                Image.asset(
-                  "assets/images/bike_img.jpg",
+                CachedNetworkImage(
+                  imageUrl: "${Api.itemImage}${_current.imageFilenames[0]}",
                   width: double.infinity,
+                  height: double.infinity,
                   fit: BoxFit.cover,
+
+                  placeholder: (context, url) {
+                    return const Icon(Icons.device_unknown);
+                  },
+                  errorListener: (value) {
+                    log(value.toString());
+                  },
+                  errorWidget: (context, url, error) {
+                    return const Icon(Icons.device_unknown);
+                  },
                 ),
                 Container(
                   decoration: BoxDecoration(),
@@ -195,14 +210,31 @@ class _WatchListPageState extends State<WatchListPage> {
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
+
                                 Text(
-                                  "Ends in ",
+                                  (_current.endTime.isBefore(DateTime.now()))
+                                      ? "Ended in "
+                                      : "Ends in ",
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight(550),
                                   ),
                                 ),
-                                CountdownText(endTime: _current.endTime),
+                                (_current.endTime.isBefore(DateTime.now()))
+                                    ? Text(
+                                        formatLocal(_current.endTime),
+                                        style: TextStyle(
+                                          color: SEEDBG,
+                                          fontWeight: FontWeight(550),
+                                        ),
+                                      )
+                                    : CountdownText(
+                                        endTime: _current.endTime,
+                                        textStyle: TextStyle(
+                                          color: SEEDBG,
+                                          fontWeight: FontWeight(550),
+                                        ),
+                                      ),
                               ],
                             ),
                           ),
