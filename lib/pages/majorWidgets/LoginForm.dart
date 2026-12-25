@@ -4,7 +4,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/rootPage.dart';
-import 'package:hamro_bid/services/network/errors/APIError.dart';
 import 'package:hamro_bid/services/network/login.dart';
 import 'package:hamro_bid/services/validators.dart';
 import 'package:material_ui/material_ui.dart';

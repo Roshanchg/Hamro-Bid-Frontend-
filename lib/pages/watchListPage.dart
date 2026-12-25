@@ -1,8 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:hamro_bid/classes/Items.dart';
-import 'package:hamro_bid/enums/Filters.dart';
+import 'package:hamro_bid/classes/WatchlistItem.dart';
+import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/loginPage.dart';
+import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/services/network/WatchListStore.dart';
+import 'package:hamro_bid/services/network/getMyWatchlists.dart';
+import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WatchListPage extends StatefulWidget {
@@ -14,6 +19,7 @@ class WatchListPage extends StatefulWidget {
 }
 
 class _WatchListPageState extends State<WatchListPage> {
+  bool _isLoading = true;
   final DropdownMenuItem _item1 = DropdownMenuItem(
     value: 0,
     child: Row(
@@ -30,7 +36,7 @@ class _WatchListPageState extends State<WatchListPage> {
   );
   final List<DropdownMenuItem> _filterOptions = [];
   int _selectedFilter = 0;
-  List<PublicItems> _wishedItems = [];
+  List<WatchlistItems> _watchedItems = [];
   @override
   void initState() {
     super.initState();
@@ -38,25 +44,21 @@ class _WatchListPageState extends State<WatchListPage> {
     _fillItems();
   }
 
-  void _fillItems() {
-    // Items item = Items(
-    //   null,
-    //   "",
-    //   "Bajaj Pulsar 220",
-    //   "A branc new bike from nepal",
-    //   "Good",
-    //   1_000_000,
-    //   2_000_000,
-    //   10_000,
-    //   60,
-    //   FILTERS.BIKES,
-    // );
-    // _wishedItems.add(item);
-    // _wishedItems.add(item);
-    // _wishedItems.add(item);
-    // _wishedItems.add(item);
-    // _wishedItems.add(item);
-    // setState(() {});
+  void _fillItems() async {
+    try {
+      _watchedItems = await getMyWatchlists();
+      if (!mounted) return;
+    } catch (_) {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+      );
+    }
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   @override
@@ -73,7 +75,7 @@ class _WatchListPageState extends State<WatchListPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(children: [Text("4 items")]),
+                Row(children: [Text("${_watchedItems.length} items")]),
                 Container(
                   height: 32,
                   padding: EdgeInsets.symmetric(horizontal: 6),
@@ -95,24 +97,32 @@ class _WatchListPageState extends State<WatchListPage> {
               ],
             ),
           ),
-          SizedBox(
-            width: context.widthOfPercentage(100),
-            height: MediaQuery.sizeOf(context).height * 0.7,
-            child: ListView.builder(
-              itemCount: _wishedItems.length,
-              itemBuilder: (context, index) {
-                return Column(
-                  children: [_buildCard(index), const SizedBox(height: 18)],
-                );
-              },
-            ),
-          ),
+          (_isLoading)
+              ? const Center(child: LinearProgressIndicator())
+              : (_watchedItems.isEmpty)
+              ? const Center(child: Text("No Items Watchlisted"))
+              : SizedBox(
+                  width: context.widthOfPercentage(100),
+                  height: MediaQuery.sizeOf(context).height * 0.7,
+                  child: ListView.builder(
+                    itemCount: _watchedItems.length,
+                    itemBuilder: (context, index) {
+                      return Column(
+                        children: [
+                          _buildCard(index),
+                          const SizedBox(height: 18),
+                        ],
+                      );
+                    },
+                  ),
+                ),
         ],
       ),
     );
   }
 
   Widget _buildCard(int index) {
+    final _current = _watchedItems[index];
     return Container(
       width: context.widthOfPercentage(100),
       height: 360,
@@ -192,13 +202,7 @@ class _WatchListPageState extends State<WatchListPage> {
                                     fontWeight: FontWeight(550),
                                   ),
                                 ),
-                                Text(
-                                  "${1}m ${20}s",
-                                  style: TextStyle(
-                                    color: Colors.orange[200],
-                                    fontWeight: FontWeight(650),
-                                  ),
-                                ),
+                                CountdownText(endTime: _current.endTime),
                               ],
                             ),
                           ),
@@ -221,14 +225,14 @@ class _WatchListPageState extends State<WatchListPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Bajaj Pulsar NS 125",
+                      _current.title,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight(650),
                       ),
                     ),
                     Text(
-                      "${180}k km  •  Mint Condition",
+                      _current.condition.DisplayName,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight(450),
@@ -239,7 +243,10 @@ class _WatchListPageState extends State<WatchListPage> {
                 ),
                 IconButton(
                   style: TextButton.styleFrom(backgroundColor: BOXBACKGROUND),
-                  onPressed: () {},
+                  onPressed: () async {
+                    await WatchlistStore.toggle(_current.id);
+                    if (!mounted) return;
+                  },
                   icon: Icon(CupertinoIcons.heart_fill, color: Colors.red),
                 ),
               ],
@@ -273,7 +280,7 @@ class _WatchListPageState extends State<WatchListPage> {
                           ),
                         ),
                         Text(
-                          "Rs. 1,80,000",
+                          "Rs. ${(_current.currentPrice != null) ? prettyAmountI(_current.currentPrice!) : prettyAmountI(_current.startingBid - _current.incrementAmount)}",
                           style: TextStyle(
                             fontWeight: FontWeight(1000),
                             fontSize: 24,

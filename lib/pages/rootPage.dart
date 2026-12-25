@@ -12,7 +12,6 @@ import 'package:hamro_bid/pages/watchListPage.dart';
 import 'package:hamro_bid/services/auth.dart';
 import 'package:hamro_bid/services/jwt.dart';
 import 'package:hamro_bid/services/network/refreshAuth.dart';
-import 'package:hamro_bid/services/network/whoami.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 

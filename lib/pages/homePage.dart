@@ -5,7 +5,9 @@ import 'package:hamro_bid/enums/Filters.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/loginPage.dart';
+import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
 import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
+import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/getBiddableItems.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final TextEditingController _searchTextCtlr = TextEditingController();
   int _selectedFilterIdx = 0;
-  final bool _isLoading = false;
+  bool _isLoading = true;
   List<PublicItems> _currentItems = [];
 
   @override
@@ -32,6 +34,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onFilterSelect(int idx) {
+    if (!mounted) return;
     setState(() {
       _selectedFilterIdx = idx;
     });
@@ -40,6 +43,8 @@ class _HomePageState extends State<HomePage> {
   void _getCurrentListing() async {
     try {
       _currentItems = await getBiddableItems();
+      await WatchlistStore.load();
+      if (!mounted) return;
     } catch (_) {
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -47,7 +52,10 @@ class _HomePageState extends State<HomePage> {
         MaterialPageRoute(builder: (context) => LoginPage()),
       );
     }
-    setState(() {});
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   @override
@@ -121,6 +129,7 @@ class _HomePageState extends State<HomePage> {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
+                        if (!mounted) return;
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -220,13 +229,7 @@ class _HomePageState extends State<HomePage> {
                                           fontWeight: FontWeight(550),
                                         ),
                                       ),
-                                      Text(
-                                        "${1}m ${20}s",
-                                        style: TextStyle(
-                                          color: Colors.orange[200],
-                                          fontWeight: FontWeight(650),
-                                        ),
-                                      ),
+                                      CountdownText(endTime: _current.endTime),
                                     ],
                                   ),
                                 ),
@@ -269,8 +272,17 @@ class _HomePageState extends State<HomePage> {
                         style: TextButton.styleFrom(
                           backgroundColor: BOXBACKGROUND,
                         ),
-                        onPressed: () {},
-                        icon: Icon(CupertinoIcons.heart),
+                        onPressed: () async {
+                          await WatchlistStore.toggle(_current.id);
+                          if (!mounted) return;
+                          setState(() {});
+                        },
+                        icon: Icon(
+                          (WatchlistStore.contains(_current.id)
+                              ? Icons.favorite
+                              : CupertinoIcons.heart),
+                          color: Colors.red,
+                        ),
                       ),
                     ],
                   ),
@@ -430,15 +442,21 @@ class _HomePageState extends State<HomePage> {
                                     maxHeight: 30,
                                     maxWidth: 30,
                                   ),
-                                  onPressed: () {},
+                                  onPressed: () async {
+                                    await WatchlistStore.toggle(_current.id);
+                                    if (!mounted) return;
+                                    setState(() {});
+                                  },
                                   style: TextButton.styleFrom(
                                     backgroundColor: Colors.white,
                                     iconSize: 18,
                                   ),
                                   alignment: Alignment.center,
                                   icon: Icon(
-                                    CupertinoIcons.heart,
-                                    color: Colors.grey[800],
+                                    (WatchlistStore.contains(_current.id)
+                                        ? Icons.favorite
+                                        : CupertinoIcons.heart),
+                                    color: Colors.red,
                                     size: 16,
                                   ),
                                 ),
@@ -464,13 +482,8 @@ class _HomePageState extends State<HomePage> {
                                         color: Colors.orange[900],
                                         size: 18,
                                       ),
-                                      Text(
-                                        "04:05",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight(550),
-                                        ),
-                                      ),
+
+                                      CountdownText(endTime: _current.endTime),
                                     ],
                                   ),
                                 ),
