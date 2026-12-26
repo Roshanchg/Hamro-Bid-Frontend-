@@ -16,7 +16,7 @@ import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LiveBiddingPage extends StatefulWidget {
-  PublicItems item;
+  final PublicItems item;
   LiveBiddingPage({super.key, required this.item});
   @override
   State<StatefulWidget> createState() {

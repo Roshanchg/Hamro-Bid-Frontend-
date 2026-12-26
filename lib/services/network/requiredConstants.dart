@@ -18,9 +18,7 @@ class Api {
   static const String me = "${users}whoami";
   static const String pfp = "${users}pfp";
 
-  static Uri userById(String id) => Uri.parse("$users/$id");
-  static Uri itemImages(String id, int pos) =>
-      Uri.parse("$items/$id/images/$pos");
+  static const ws = "ws://192.168.64.40:8000/ws";
 
   static const String jsonContentType = "application/json";
 }

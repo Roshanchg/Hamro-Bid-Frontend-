@@ -2,12 +2,11 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/cards/MyBidsCard.dart';
 import 'package:hamro_bid/classes/Items.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
-import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActiveBidsList extends StatefulWidget {
   final double height;
-  List<ActiveBidItem> data = [];
+  final List<ActiveBidItem> data;
   ActiveBidsList({super.key, required this.height, required this.data});
   @override
   State<StatefulWidget> createState() {

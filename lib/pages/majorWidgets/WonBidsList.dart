@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 class WonBidsList extends StatefulWidget {
   final double height;
-  List<PublicItems> data = [];
+  final List<PublicItems> data ;
   WonBidsList({super.key, required this.height, required this.data});
   @override
   State<StatefulWidget> createState() {

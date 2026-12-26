@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 class MyAuctionList extends StatefulWidget {
   final double height;
-  List<OwnedItems> data = [];
+  final List<OwnedItems> data ;
   MyAuctionList({super.key, required this.height, required this.data});
   @override
   State<StatefulWidget> createState() {

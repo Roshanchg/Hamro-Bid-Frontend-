@@ -1,8 +1,6 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:http/http.dart' as http;
-import 'package:hamro_bid/classes/Items.dart';
 import 'package:hamro_bid/enums/Categories.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/services/network/errors/APIError.dart';

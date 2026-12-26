@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 class LostBidsList extends StatefulWidget {
   final double height;
-  List<ActiveBidItem> data = [];
+  final List<ActiveBidItem> data;
   LostBidsList({super.key, required this.height, required this.data});
   @override
   State<StatefulWidget> createState() {

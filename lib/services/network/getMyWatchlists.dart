@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 
 import 'package:hamro_bid/classes/WatchlistItem.dart';
 import 'package:hamro_bid/services/auth.dart';
