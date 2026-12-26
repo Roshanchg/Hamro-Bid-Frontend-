@@ -1,13 +1,16 @@
 import 'dart:developer';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:hamro_bid/classes/ItemDraft.dart';
 import 'package:hamro_bid/enums/Categories.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/views/addBiddingConfirmPage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddBiddingPage extends StatefulWidget {
@@ -19,40 +22,50 @@ class AddBiddingPage extends StatefulWidget {
 }
 
 class _AddBiddingPageState extends State<AddBiddingPage> {
-  int _totalInsertedImages = 0;
   int _totalAllowedImages = 5;
-
   TextEditingController _nameController = TextEditingController();
   TextEditingController _descController = TextEditingController();
   TextEditingController _startAmountController = TextEditingController();
   TextEditingController _reserveAmountController = TextEditingController();
   TextEditingController _incrementController = TextEditingController();
 
-  final List<double> _preIncrementValues = [200, 500, 1000];
+  final List<int> _preIncrementValues = [200, 500, 1000];
   final List<int> _preTimeMinutes = [30, 60, 120, 180];
 
   int _chosenCategoryIdx = 0;
   int _chosenConditionIdx = 0;
 
-  double _chosenIncrementValue = 200;
+  int _chosenIncrementValue = 200;
   int _chosenDurationMinutes = 60;
 
   bool _customIncrementOpen = false;
 
+  final _picker = ImagePicker();
+  List<XFile> _selectedImages = [];
   @override
   void initState() {
     super.initState();
-    fillItems();
   }
 
-  List<String> items = [];
-
-  void fillItems() {
-    items.clear();
-
-    for (int i = 0; i < _totalInsertedImages; i++) {
-      items.add("value");
+  Future<void> _pickImages() async {
+    if (_totalAllowedImages - _selectedImages.length <= 0) return;
+    final picked = await _picker.pickMultiImage(
+      limit: (_totalAllowedImages - _selectedImages.length),
+    );
+    if (picked.isEmpty) return;
+    final valid = picked.where((x) => _validImage(x.path)).toList();
+    final rejected = picked.length - valid.length;
+    if (rejected > 0 && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("$rejected image(s) skipped — only JPG/PNG allowed"),
+        ),
+      );
     }
+    if (!mounted) return;
+    setState(() {
+      _selectedImages.addAll(valid);
+    });
   }
 
   @override
@@ -107,7 +120,6 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
           double smallWidth = constraints.maxWidth - 290;
           double bigWidth = constraints.maxWidth - 160;
 
-          fillItems();
           return Padding(
             padding: EdgeInsetsGeometry.symmetric(horizontal: 10),
             child: ListView(
@@ -175,7 +187,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                         spacing: 12,
                         runSpacing: 12,
                         children: [
-                          ...List.generate(items.length, (index) {
+                          ...List.generate(_selectedImages.length, (index) {
                             return Container(
                               height: 160,
                               width: smallWidth,
@@ -188,8 +200,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                 height: 160,
                                 child: Stack(
                                   children: [
-                                    Image.asset(
-                                      "assets/images/bike_img.jpg",
+                                    Image.file(
+                                      File(_selectedImages[index].path),
                                       fit: BoxFit.cover,
                                       height: 160,
                                       width: smallWidth,
@@ -230,8 +242,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                           GestureDetector(
                                             onTap: () {
                                               setState(() {
-                                                _totalInsertedImages--;
-                                                items.removeAt(index);
+                                                _selectedImages.removeAt(index);
                                               });
                                             },
                                             child: Container(
@@ -258,35 +269,36 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                             );
                           }),
 
-                          (_totalInsertedImages <= _totalAllowedImages)
+                          (_selectedImages.length <= _totalAllowedImages)
                               ? GestureDetector(
                                   onTap: () {
                                     setState(() {
-                                      if (_totalInsertedImages <
+                                      if (_selectedImages.length <
                                           _totalAllowedImages) {
-                                        _totalInsertedImages++;
+                                        _pickImages();
+                                        if (!mounted) return;
                                       }
                                     });
                                   },
                                   child: Container(
                                     height: 160,
                                     width:
-                                        (_totalInsertedImages == 2 ||
-                                            _totalInsertedImages == 5)
+                                        (_selectedImages.length == 2 ||
+                                            _selectedImages.length == 5)
                                         ? smallWidth
-                                        : (_totalInsertedImages == 0 ||
-                                              _totalInsertedImages == 3)
+                                        : (_selectedImages.isEmpty ||
+                                              _selectedImages.length == 3)
                                         ? constraints.maxWidth
                                         : bigWidth,
                                     decoration: BoxDecoration(
                                       color:
-                                          (_totalInsertedImages ==
+                                          (_selectedImages.length ==
                                               _totalAllowedImages)
                                           ? Colors.grey[300]
                                           : BOXBACKGROUND,
                                       borderRadius: BorderRadius.circular(12),
                                       boxShadow:
-                                          (_totalInsertedImages ==
+                                          (_selectedImages.length ==
                                               _totalAllowedImages)
                                           ? []
                                           : [DownShadow],
@@ -300,7 +312,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                         Container(
                                           decoration: BoxDecoration(
                                             color:
-                                                (_totalInsertedImages ==
+                                                (_selectedImages.length ==
                                                     _totalAllowedImages)
                                                 ? Colors.grey[400]
                                                 : SEEDBG,
@@ -310,7 +322,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                           child: Icon(
                                             Icons.camera_alt_outlined,
                                             color:
-                                                (_totalInsertedImages ==
+                                                (_selectedImages.length ==
                                                     _totalAllowedImages)
                                                 ? Colors.grey[600]
                                                 : SEEDBOLD,
@@ -324,20 +336,22 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                             fontWeight: FontWeight(700),
                                             fontSize: 16,
                                             color:
-                                                (_totalInsertedImages ==
+                                                (_selectedImages.length ==
                                                     _totalAllowedImages)
                                                 ? Colors.grey[700]
                                                 : Colors.black,
                                           ),
                                         ),
                                         Text(
-                                          (_totalInsertedImages ==
+                                          (_selectedImages.length ==
                                                   _totalAllowedImages)
                                               ? "All done"
-                                              : "Up to ${_totalAllowedImages - _totalInsertedImages} more",
+                                              : (_selectedImages.length <= 0)
+                                              ? "Atleast 1, upto ${_totalAllowedImages - _selectedImages.length} images"
+                                              : "Up to ${_totalAllowedImages - _selectedImages.length} more",
                                           style: TextStyle(
                                             color:
-                                                (_totalInsertedImages ==
+                                                (_selectedImages.length ==
                                                     _totalAllowedImages)
                                                 ? Colors.grey[600]
                                                 : SEEDBOLD,
@@ -382,6 +396,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                           maxLength: 80,
                           controller: _nameController,
                           decoration: InputDecoration(
+                            helperText: "Length must be > 4",
                             hint: Text("Name of the item"),
                             border: InputBorder.none,
                           ),
@@ -484,6 +499,7 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                               )
                               .toList(),
                           onChanged: (index) {
+                            if (!mounted) return;
                             setState(() {
                               _chosenCategoryIdx = index!;
                             });
@@ -514,6 +530,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                               .map(
                                 (e) => GestureDetector(
                                   onTap: () {
+                                    if (!mounted) return;
+
                                     setState(() {
                                       _chosenConditionIdx = e.index;
                                     });
@@ -680,9 +698,10 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                 controller: _startAmountController,
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
+                                  helperText: "Must be > 1000",
                                 ),
                                 keyboardType: TextInputType.numberWithOptions(
-                                  decimal: true,
+                                  decimal: false,
                                 ),
                               ),
                             ),
@@ -744,9 +763,10 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                 controller: _reserveAmountController,
                                 decoration: InputDecoration(
                                   border: InputBorder.none,
+                                  helperText: "Must be > 1000",
                                 ),
                                 keyboardType: TextInputType.numberWithOptions(
-                                  decimal: true,
+                                  decimal: false,
                                 ),
                               ),
                             ),
@@ -809,6 +829,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                   shadowColor: Colors.black54,
                                 ),
                                 onPressed: () {
+                                  if (!mounted) return;
+
                                   setState(() {
                                     _chosenIncrementValue = e;
                                     _customIncrementOpen = false;
@@ -833,8 +855,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                log("tap");
-                                log(_incrementController.text);
+                                if (!mounted) return;
+
                                 setState(() {
                                   _customIncrementOpen = true;
                                 });
@@ -866,12 +888,18 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                         autofocus: true,
                                         controller: _incrementController,
                                         onEditingComplete: () {
+                                          if (!mounted) return;
+
                                           setState(() {
                                             try {
-                                              _chosenIncrementValue =
-                                                  double.parse(
-                                                    _incrementController.text,
-                                                  );
+                                              _chosenIncrementValue = int.parse(
+                                                _incrementController.text,
+                                              );
+                                              if (_chosenIncrementValue <= 0) {
+                                                _incrementController.text = "";
+                                                _chosenIncrementValue =
+                                                    _preIncrementValues[0];
+                                              }
                                             } catch (E) {
                                               _incrementController.text = "";
                                               _chosenIncrementValue =
@@ -973,6 +1001,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
                                     shadowColor: Colors.black54,
                                   ),
                                   onPressed: () {
+                                    if (!mounted) return;
+
                                     setState(() {
                                       _chosenDurationMinutes = e;
                                     });
@@ -1014,10 +1044,36 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
 
                 TextButton(
                   onPressed: () {
+                    final bool ok = _validateFields();
+                    if (!ok) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("Invalid Form Data")),
+                      );
+                      return;
+                    }
+                    final ItemDraft draft = ItemDraft(
+                      title: _nameController.text,
+                      description: (_descController.text.isEmpty)
+                          ? null
+                          : _descController.text,
+                      condition: CONDITIONS.values.elementAt(
+                        _chosenConditionIdx,
+                      ),
+                      durationMins: _chosenDurationMinutes,
+                      category: CATEGORIES.values.elementAt(_chosenCategoryIdx),
+                      endTime: _durationToTime(),
+                      startingBid: int.parse(_startAmountController.text),
+                      reserveBid: int.parse(_reserveAmountController.text),
+                      incrementAmount: _chosenIncrementValue,
+                      imagePaths: _selectedImages.map((e) => e.path).toList(),
+                    );
+                    if (!mounted) return;
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AddBiddingConfirmPage(),
+                        builder: (context) =>
+                            AddBiddingConfirmPage(item: draft),
                       ),
                     );
                   },
@@ -1051,5 +1107,50 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
         },
       ),
     );
+  }
+
+  bool _validateFields() {
+    if (!(_isStartingBidValid() &&
+        _isReserveBidValid() &&
+        _isTitleValid() &&
+        _selectedImages.isNotEmpty)) {
+      return false;
+    }
+    return true;
+  }
+
+  DateTime _durationToTime() {
+    return DateTime.now()
+        .add(Duration(minutes: _chosenDurationMinutes))
+        .toUtc();
+  }
+
+  bool _isStartingBidValid() {
+    try {
+      var amt = int.parse(_startAmountController.text);
+      return (amt >= 1000);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isReserveBidValid() {
+    try {
+      var amt = int.parse(_reserveAmountController.text);
+      return (amt >= 1000);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isTitleValid() {
+    return (_nameController.text.length >= 5 &&
+        _nameController.text.length <= 80);
+  }
+
+  bool _validImage(String path) {
+    const _allowedExt = {"jpg", "jpeg", "png"};
+    final ext = path.split('.').last.toLowerCase();
+    return _allowedExt.contains(ext);
   }
 }

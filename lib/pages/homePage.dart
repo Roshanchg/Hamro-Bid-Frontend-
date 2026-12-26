@@ -10,6 +10,7 @@ import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/getBiddableItems.dart';
@@ -35,7 +36,20 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    rootRefresh.addListener(_onHandleRefresh);
     _getCurrentListing(null);
+  }
+
+  @override
+  void dispose() {
+    rootRefresh.removeListener(_onHandleRefresh);
+    super.dispose();
+  }
+
+  void _onHandleRefresh() async {
+    if (!mounted) return;
+    if (rootRefresh.value) _getCurrentListing(null);
+    rootRefresh.value = false;
   }
 
   void _onFilterSelect(int idx) {
@@ -150,7 +164,8 @@ class _HomePageState extends State<HomePage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => LiveBiddingPage(),
+                            builder: (context) =>
+                                LiveBiddingPage(item: _currentItems[index]),
                           ),
                         );
                       },
@@ -386,7 +401,16 @@ class _HomePageState extends State<HomePage> {
                             ),
                             padding: EdgeInsets.symmetric(horizontal: 4),
                             child: IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                if (!mounted) return;
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        LiveBiddingPage(item: _current),
+                                  ),
+                                );
+                              },
                               icon: const Row(
                                 children: [
                                   Icon(
@@ -430,11 +454,22 @@ class _HomePageState extends State<HomePage> {
                   decoration: BoxDecoration(color: Colors.blue),
                   child: Stack(
                     children: [
-                      Image.asset(
-                        "assets/images/bike_img.jpg",
+                      CachedNetworkImage(
+                        imageUrl:
+                            "${Api.itemImage}${_current.imageFilenames[0]}",
+                        width: double.infinity,
+                        height: double.infinity,
                         fit: BoxFit.cover,
-                        height: double.maxFinite,
-                        width: double.maxFinite,
+
+                        placeholder: (context, url) {
+                          return const Icon(Icons.device_unknown);
+                        },
+                        errorListener: (value) {
+                          log(value.toString());
+                        },
+                        errorWidget: (context, url, error) {
+                          return const Icon(Icons.device_unknown);
+                        },
                       ),
                       Padding(
                         padding: EdgeInsetsGeometry.directional(
@@ -575,7 +610,16 @@ class _HomePageState extends State<HomePage> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            if (!mounted) return;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    LiveBiddingPage(item: _current),
+                              ),
+                            );
+                          },
                           style: TextButton.styleFrom(
                             backgroundColor: Colors.transparent,
                             overlayColor: Colors.transparent,

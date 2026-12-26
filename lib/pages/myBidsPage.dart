@@ -30,9 +30,7 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
   List<PublicItems> _myWonBids = [];
   List<ActiveBidItem> _myLostBids = [];
 
-  bool _loadingListings = true;
   List<ActiveBidItem> _myActiveBids = [];
-  bool _loadingBids = true;
   @override
   void initState() {
     super.initState();
@@ -41,8 +39,6 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
   }
 
   void _onPageChange() async {
-    _loadingListings = true;
-    _loadingBids = true;
     for (int i = 0; i < _isSelectedTab.length; i++) {
       _isSelectedTab[i] = false;
     }
@@ -53,13 +49,11 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
   }
 
   Future<void> loadData() async {
-    var data = [];
     try {
       switch (myBidsActiveIdx.value) {
         case 0:
           _myActiveBids = await getMyActiveBids();
           if (!mounted) return;
-          _loadingBids = false;
 
         case 1:
           _myLostBids = await getMyLostBids();
@@ -70,7 +64,6 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
         case 3:
           _myActiveListings = await getMyActiveListings();
           if (!mounted) return;
-          _loadingListings = false;
       }
     } catch (e) {
       if (!mounted) return;
@@ -151,12 +144,12 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
               : (_isSelectedTab[1] == true)
               ? LostBidsList(
                   height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
-                  data: _myLostBids
+                  data: _myLostBids,
                 )
               : (_isSelectedTab[2] == true)
               ? WonBidsList(
                   height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
-                  data: _myWonBids
+                  data: _myWonBids,
                 )
               : MyAuctionList(
                   height: MediaQuery.sizeOf(context).height / 100 * _heightPct,

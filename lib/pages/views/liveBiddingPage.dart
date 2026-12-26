@@ -1,15 +1,23 @@
 import 'dart:developer';
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:hamro_bid/classes/Items.dart';
+import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/pages/navigation.dart';
+import 'package:hamro_bid/services/network/WatchListStore.dart';
+import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LiveBiddingPage extends StatefulWidget {
-  const LiveBiddingPage({super.key});
+  PublicItems item;
+  LiveBiddingPage({super.key, required this.item});
   @override
   State<StatefulWidget> createState() {
     return _LiveBiddingPageState();
@@ -18,19 +26,9 @@ class LiveBiddingPage extends StatefulWidget {
 
 class _LiveBiddingPageState extends State<LiveBiddingPage> {
   final TextEditingController _newBidCtlr = TextEditingController();
-  int _totalImages = 5;
   int _currentImageIdx = 0;
   int _oldImageIdx = 0;
   int _selectedBidAmount = 0;
-
-  final List<String> images = [
-    "assets/images/air_jordan_1_img.jpg",
-    "assets/images/bike_img.jpg",
-    "assets/images/canon_eos_img.jpg",
-    "assets/images/iphone_img.jpg",
-    "assets/images/macbook_img.jpg",
-    "assets/images/ps5_img.jpg",
-  ];
 
   List<Record> topBidders = [
     (name: "Roshan Chaulagain", seconds: 10, amount: 175000),
@@ -50,6 +48,14 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: () {
+            if (!mounted) return;
+            rootRefresh.value = true;
+            Navigator.pop(context);
+          },
+          icon: Icon(Icons.arrow_back),
+        ),
         title: Text(
           "Listing Details",
           style: TextStyle(
@@ -282,7 +288,11 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () async {
+                          await WatchlistStore.toggle(widget.item.id);
+                          if (!mounted) return;
+                          setState(() {});
+                        },
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -294,7 +304,9 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                             vertical: 12,
                             horizontal: 12,
                           ),
-                          child: Icon(CupertinoIcons.heart),
+                          child: (WatchlistStore.contains(widget.item.id))
+                              ? Icon(Icons.favorite, color: Colors.red)
+                              : Icon(CupertinoIcons.heart),
                         ),
                       ),
                     ],
@@ -323,7 +335,8 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                               (_dragXpos.round() >
                                       details.localPosition.dx.round())
                                   ? {
-                                      if (_currentImageIdx < _totalImages - 1)
+                                      if (_currentImageIdx <
+                                          widget.item.imageFilenames.length - 1)
                                         {
                                           setState(() {
                                             _oldImageIdx = _currentImageIdx;
@@ -378,16 +391,38 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                       sigmaX: 12,
                                       sigmaY: 12,
                                     ),
-                                    child: Image.asset(
-                                      images[_currentImageIdx],
+                                    child: CachedNetworkImage(
+                                      imageUrl:
+                                          "${Api.itemImage}${widget.item.imageFilenames[_currentImageIdx]}",
                                       fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: double.infinity,
                                       color: Colors.black.withAlpha(50),
                                       colorBlendMode: BlendMode.darken,
+                                      placeholder: (context, url) {
+                                        return const Icon(Icons.device_unknown);
+                                      },
+                                      errorListener: (value) {
+                                        log(value.toString());
+                                      },
+                                      errorWidget: (context, url, error) {
+                                        return const Icon(Icons.device_unknown);
+                                      },
                                     ),
                                   ),
-                                  Image.asset(
-                                    images[_currentImageIdx],
+                                  CachedNetworkImage(
+                                    imageUrl:
+                                        "${Api.itemImage}${widget.item.imageFilenames[_currentImageIdx]}",
                                     fit: BoxFit.contain,
+                                    placeholder: (context, url) {
+                                      return const Icon(Icons.device_unknown);
+                                    },
+                                    errorListener: (value) {
+                                      log(value.toString());
+                                    },
+                                    errorWidget: (context, url, error) {
+                                      return const Icon(Icons.device_unknown);
+                                    },
                                   ),
                                 ],
                               ),
@@ -412,20 +447,25 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                 spacing: 2,
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
-                                children: List.generate(_totalImages, (index) {
-                                  return AnimatedContainer(
-                                    width: (_currentImageIdx == index) ? 10 : 5,
-                                    height: 5,
-                                    duration: Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                    decoration: BoxDecoration(
-                                      color: (_currentImageIdx == index)
-                                          ? SEEDCOLOR
-                                          : Colors.grey[600],
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  );
-                                }),
+                                children: List.generate(
+                                  widget.item.imageFilenames.length,
+                                  (index) {
+                                    return AnimatedContainer(
+                                      width: (_currentImageIdx == index)
+                                          ? 10
+                                          : 5,
+                                      height: 5,
+                                      duration: Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                      decoration: BoxDecoration(
+                                        color: (_currentImageIdx == index)
+                                            ? SEEDCOLOR
+                                            : Colors.grey[600],
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                             Container(
@@ -440,7 +480,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                 horizontal: 12,
                               ),
                               child: Text(
-                                "${_currentImageIdx + 1}/${_totalImages} Photos",
+                                "${_currentImageIdx + 1}/${widget.item.imageFilenames.length} Photos",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight(550),
@@ -467,7 +507,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                           horizontal: 16,
                         ),
                         child: Text(
-                          "Mint Condition",
+                          widget.item.condition.DisplayName,
                           style: TextStyle(
                             color: SEEDBOLD,
                             fontSize: 14,
@@ -477,7 +517,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        "Bajaj Pulsar NS 125, Blue, brand new",
+                        widget.item.title,
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 24,
@@ -506,13 +546,16 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                               clipBehavior: Clip.antiAlias,
                               height: 36,
                               width: 36,
-                              child: Image.asset(
-                                "assets/images/logo.png",
+                              child: CachedNetworkImage(
+                                imageUrl: "${Api.pfp}/${widget.item.sellerId}",
                                 fit: BoxFit.cover,
+                                placeholder: (context, url) {
+                                  return Icon(Icons.person);
+                                },
                               ),
                             ),
                             Text(
-                              "Roshan Chaulagain",
+                              widget.item.sellerName,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight(600),
@@ -591,9 +634,9 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                     color: Colors.white,
                                     size: 18,
                                   ),
-                                  Text(
-                                    "02:03",
-                                    style: TextStyle(
+                                  CountdownText(
+                                    endTime: widget.item.endTime,
+                                    textStyle: TextStyle(
                                       color: Colors.white,
                                       fontSize: 14,
                                       fontWeight: FontWeight(800),
@@ -641,7 +684,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                   ),
                                 ),
                                 Text(
-                                  "Rs. 5,000",
+                                  "Rs. ${prettyAmountI(widget.item.incrementAmount)}",
                                   textAlign: TextAlign.end,
                                   style: TextStyle(
                                     color: Colors.black,
@@ -905,7 +948,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                     ),
                     padding: EdgeInsets.symmetric(vertical: 12, horizontal: 20),
                     child: Text(
-                      "Battery health 89%, pristine condition, original box, bill from Tamrakar Complex, charging cable included. 3 days testing warranty. Phone has been kept in a Spigen armor case with screen protector since day one. No dents or micro-scratches on camera lenses.",
+                      widget.item.desc ?? "Description Not Inserted",
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight(400),
