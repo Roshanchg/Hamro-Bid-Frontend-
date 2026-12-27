@@ -12,6 +12,7 @@ import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
 import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
+import 'package:hamro_bid/services/network/websocket.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +43,12 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
     super.initState();
     _selectedBidAmount = 25000;
     _newBidCtlr.text = _selectedBidAmount.toString();
+    handleWs();
+  }
+
+  Future<void> handleWs() async {
+    await testWs();
+    if (!mounted) return;
   }
 
   @override
@@ -225,7 +232,10 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                         ),
                       ),
 
-                      onPressed: () {},
+                      onPressed: () async {
+                        await handleWs();
+                        if (!mounted) return;
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         spacing: 6,

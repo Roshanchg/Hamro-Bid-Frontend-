@@ -1,5 +1,6 @@
 class Api {
   static const String base = "http://192.168.64.40:8000/api/v1";
+  static const String basews = "ws://192.168.64.40:8000/api/v1";
   static const String users = "$base/users/";
   static const String userstats = "${users}stats";
 
@@ -18,7 +19,7 @@ class Api {
   static const String me = "${users}whoami";
   static const String pfp = "${users}pfp";
 
-  static const ws = "ws://192.168.64.40:8000/ws";
+  static const ws = "$basews/ws";
 
   static const String jsonContentType = "application/json";
 }

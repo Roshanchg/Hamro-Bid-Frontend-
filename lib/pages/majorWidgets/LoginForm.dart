@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter_svg/svg.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/pages/rootPage.dart';
 import 'package:hamro_bid/services/network/login.dart';
 import 'package:hamro_bid/services/validators.dart';
@@ -166,55 +167,7 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                   child: TextButton(
                     onPressed: () async {
-                      //login submit
-                      final String _email = _emailBoxController.text;
-                      final String _password = _passwordBoxController.text;
-
-                      if (!isValidEmail(_email) ||
-                          !isValidPassword(_password)) {
-                        if (!isValidEmail(_email)) {
-                          setState(() {
-                            _emailError = "Too Short Email. Must be > 2";
-                          });
-                        }
-                        if (!isValidPassword(_password)) {
-                          setState(() {
-                            _passwordError = "Too Short Password. Must be > 7";
-                          });
-                        }
-                        return;
-                      }
-
-                      final res = await login(_email, _password);
-                      if (!mounted) return;
-                      if (res.ok && res.err == null) {
-                        log("REDIRECTING");
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (context) => RootPage()),
-                        );
-                      }
-
-                      if (!res.ok && res.err != null) {
-                        final loc = res.err!.loc;
-                        final msgs = res.err!.msg.split("\n");
-                        if (loc != null) {
-                          for (int i = 0; i < loc.length; i++) {
-                            if (loc[i] == "email") {
-                              setState(() {
-                                _emailError = "Invalid Email Address";
-                              });
-                            } else if (loc[i] == "password") {
-                              setState(() {
-                                _passwordError = msgs[i];
-                              });
-                            }
-                          }
-                        } else if (res.err!.loc == null) {
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(res.err!.msg)));
-                        }
-                      }
+                      await _onLogin();
                     },
                     child: Row(
                       spacing: 12,
@@ -317,5 +270,57 @@ class _LoginFormState extends State<LoginForm> {
         ),
       ],
     );
+  }
+
+  Future<void> _onLogin() async {
+    final String _email = _emailBoxController.text;
+    final String _password = _passwordBoxController.text;
+
+    if (!isValidEmail(_email) || !isValidPassword(_password)) {
+      if (!isValidEmail(_email)) {
+        setState(() {
+          _emailError = "Too Short Email. Must be > 2";
+        });
+      }
+      if (!isValidPassword(_password)) {
+        setState(() {
+          _passwordError = "Too Short Password. Must be > 7";
+        });
+      }
+      return;
+    }
+
+    final res = await login(_email, _password);
+    if (!mounted) return;
+    if (res.ok && res.err == null) {
+      log("REDIRECTING");
+      if (!mounted) return;
+      authState.value = true;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => RootPage()),
+        (_) => false,
+      );
+    }
+
+    if (!res.ok && res.err != null) {
+      final loc = res.err!.loc;
+      final msgs = res.err!.msg.split("\n");
+      if (loc != null) {
+        for (int i = 0; i < loc.length; i++) {
+          if (loc[i] == "email") {
+            setState(() {
+              _emailError = "Invalid Email Address";
+            });
+          } else if (loc[i] == "password") {
+            setState(() {
+              _passwordError = msgs[i];
+            });
+          }
+        }
+      } else if (res.err!.loc == null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(res.err!.msg)));
+      }
+    }
   }
 }

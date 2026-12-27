@@ -431,11 +431,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
 
           onPressed: () async {
-            await logout();
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => LoginPage()),
-            );
+            authState.value = false;
           },
           child: const Row(
             spacing: 8,

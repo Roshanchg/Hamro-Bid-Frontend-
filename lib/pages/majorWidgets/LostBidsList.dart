@@ -25,26 +25,28 @@ class _LostBidsListState extends State<LostBidsList> {
     return Container(
       decoration: BoxDecoration(color: Colors.transparent),
       height: widget.height,
-      child: ListView.builder(
-        itemCount: widget.data.length,
-        itemBuilder: (context, index) {
-          var item = widget.data[index];
-          return Column(
-            children: [
-              WonAndLostCard(
-                id:item.id,
-                name: item.title,
-                img: item.imageFilenames[0],
-                condition: item.condition.DisplayName,
-                yourBid: item.myTopBid,
-                topBid: item.currentPrice!,
-                endTime: item.endTime,
-              ),
-              const SizedBox(height: 10),
-            ],
-          );
-        },
-      ),
+      child: (widget.data.isEmpty)
+          ? const Center(child: Text("None Found"))
+          : ListView.builder(
+              itemCount: widget.data.length,
+              itemBuilder: (context, index) {
+                var item = widget.data[index];
+                return Column(
+                  children: [
+                    WonAndLostCard(
+                      id: item.id,
+                      name: item.title,
+                      img: item.imageFilenames[0],
+                      condition: item.condition.DisplayName,
+                      yourBid: item.myTopBid,
+                      topBid: item.currentPrice!,
+                      endTime: item.endTime,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                );
+              },
+            ),
     );
   }
 }

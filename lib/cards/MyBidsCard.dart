@@ -266,7 +266,7 @@ class _MyBidsCardState extends State<MyBidsCard> {
                     children: [
                       Icon(Icons.gavel, color: Colors.white),
                       Text(
-                        "Bid Again. Rs. ${widget.bidIncrement}",
+                        "Bid Again. Rs. ${(widget.topBid + widget.bidIncrement).toInt()}",
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight(800),

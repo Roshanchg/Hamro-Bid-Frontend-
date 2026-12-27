@@ -16,7 +16,7 @@ class MainApp extends StatelessWidget {
       title: AppName,
       theme: ThemeData(colorScheme: .fromSeed(seedColor: SEEDCOLOR)),
       debugShowCheckedModeBanner: false,
-      home: const RootPage(),
+      home: RootPage(),
     );
   }
 }

@@ -34,7 +34,24 @@ class _RootPageState extends State<RootPage> {
   void initState() {
     super.initState();
     activePage.addListener(_onPageChanged);
+    authState.addListener(_onLogout);
     _checkAuth();
+    if (!authState.value) {}
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onLogout());
+  }
+
+  Future<void> _onLogout() async {
+    if (authState.value) return;
+    await logout();
+    if (!mounted) return;
+    final messanger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (_) => false,
+    );
+    messanger.showSnackBar(
+      SnackBar(content: Text("Unable to Refresh Access Token, Relogin")),
+    );
   }
 
   void _onPageChanged() {
@@ -51,6 +68,8 @@ class _RootPageState extends State<RootPage> {
   @override
   void dispose() {
     activePage.removeListener(_onPageChanged);
+    authState.removeListener(_onLogout);
+
     super.dispose();
   }
 
@@ -64,11 +83,11 @@ class _RootPageState extends State<RootPage> {
       UserCache.save(Session.current!);
     } else if (user != null && access != null) {
       ok = true;
-
       Session.set(u: user, accessToken: access);
     }
     if (await TokenStore.refresh() != null) {
       var _res = await refreshAuth();
+      if (!mounted) return;
       if (_res.err != null) {
         log("error: ${_res.err!.msg}");
       }
@@ -77,21 +96,12 @@ class _RootPageState extends State<RootPage> {
       ok = false;
       await UserCache.clear();
       Session.clear();
-      log("Relogin");
     }
+    if (!mounted) return;
     setState(() {
       _authed = ok;
     });
-    if (!mounted) return;
-
-    if (!ok) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => LoginPage()),
-        );
-      });
-    }
+    authState.value = ok;
   }
 
   @override
