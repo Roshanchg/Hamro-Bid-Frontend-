@@ -1,4 +1,3 @@
-import 'dart:developer';
 
 import 'package:hamro_bid/services/auth.dart' show Session;
 import 'package:hamro_bid/services/network/errors/APIError.dart';

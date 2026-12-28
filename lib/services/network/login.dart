@@ -3,12 +3,10 @@ import "dart:developer";
 
 import "package:hamro_bid/classes/User.dart";
 import "package:hamro_bid/classes/UserCache.dart";
-import "package:hamro_bid/pages/navigation.dart";
 import "package:hamro_bid/services/auth.dart";
 import "package:hamro_bid/services/jwt.dart";
 import "package:hamro_bid/services/network/errors/APIError.dart";
 import "package:hamro_bid/services/network/requiredConstants.dart";
-import "package:hamro_bid/shared/usefulFunctions.dart";
 import "package:http/http.dart" as http;
 
 Future<({bool ok, APIError? err})> login(String email, String password) async {

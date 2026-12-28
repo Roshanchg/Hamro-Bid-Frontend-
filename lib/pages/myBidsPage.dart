@@ -43,8 +43,9 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
       _isSelectedTab[i] = false;
     }
     _isSelectedTab[myBidsActiveIdx.value] = true;
-    if (!mounted) return;
     await loadData();
+    if (!mounted) return;
+
     setState(() {});
   }
 

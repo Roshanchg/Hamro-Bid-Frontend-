@@ -5,7 +5,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
-import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/services/auth.dart';
 import 'package:hamro_bid/services/network/getStates.dart';

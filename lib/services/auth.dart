@@ -1,5 +1,6 @@
 import "package:hamro_bid/classes/User.dart";
 import "package:hamro_bid/classes/UserCache.dart";
+import "package:hamro_bid/services/WsService.dart";
 import "package:hamro_bid/services/jwt.dart";
 import "package:hamro_bid/services/network/getStates.dart";
 
@@ -26,4 +27,5 @@ Future<void> logout() async {
   UserCache.clear();
   UserStatsStore.clear();
   TokenStore.clear();
+  Wsservice.instance.disconnect();
 }
