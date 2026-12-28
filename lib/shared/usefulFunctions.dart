@@ -81,3 +81,32 @@ String formatLocal(
   ];
   return parts.join(' ');
 }
+
+String prettyTimesAgo(DateTime dt) {
+  var seconds = DateTime.now().difference(dt);
+  bool plural = true;
+  if (seconds.isNegative) {
+    return "INVALID";
+  }
+  if (seconds.inDays > 0) {
+    if (seconds.inDays == 1) plural = false;
+    return "${seconds.inDays} ${(plural) ? "days" : "day"} ago";
+  }
+  if (seconds.inHours > 0) {
+    if (seconds.inHours == 1) plural = false;
+
+    return "${seconds.inHours} ${(plural) ? "hours" : "hour"} ago";
+  }
+  if (seconds.inMinutes > 0) {
+    if (seconds.inMinutes == 1) plural = false;
+
+    return "${seconds.inMinutes} ${(plural) ? "mins" : "min"} ago";
+  }
+  if (seconds.inSeconds > 0) {
+    if (seconds.inSeconds == 1) plural = false;
+
+    return "${seconds.inSeconds} ${(plural) ? "sec" : "sec"} ago";
+  } else {
+    return "less than a second ago";
+  }
+}

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:ui';
 
@@ -5,14 +6,18 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hamro_bid/classes/Items.dart';
+import 'package:hamro_bid/classes/TopBidItem.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
 import 'package:hamro_bid/pages/navigation.dart';
+import 'package:hamro_bid/services/WsService.dart';
+import 'package:hamro_bid/services/auth.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
+import 'package:hamro_bid/services/network/errors/APIError.dart';
+import 'package:hamro_bid/services/network/placeBid.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
-import 'package:hamro_bid/services/network/websocket.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,28 +32,69 @@ class LiveBiddingPage extends StatefulWidget {
 
 class _LiveBiddingPageState extends State<LiveBiddingPage> {
   final TextEditingController _newBidCtlr = TextEditingController();
+  final Wsservice wsservice = Wsservice.instance;
+
+  StreamSubscription? _wsSub;
   int _currentImageIdx = 0;
   int _oldImageIdx = 0;
   int _selectedBidAmount = 0;
+  bool _eventLoading = true;
+  int totalBids = 0;
+  int totalWatchers = 0;
+  String? _errText;
 
-  List<Record> topBidders = [
-    (name: "Roshan Chaulagain", seconds: 10, amount: 175000),
-    (name: "Yashraj Shrestha", seconds: 30, amount: 70000),
-    (name: "Jeshik Neupane", seconds: 60, amount: 65000),
-    (name: "Roshan Chaulagain", seconds: 120, amount: 60000),
-    (name: "Rishav Dhakal", seconds: 180, amount: 55000),
-  ];
+  List<TopBidItem> topBidders = [];
   @override
   void initState() {
     super.initState();
-    _selectedBidAmount = 25000;
-    _newBidCtlr.text = _selectedBidAmount.toString();
-    handleWs();
+    _wsSub = wsservice.events.listen(_onWs);
+    wsservice.connect();
+    wsservice.subscribe(widget.item.id);
   }
 
-  Future<void> handleWs() async {
-    await testWs();
+  void _onWs(Map<String, dynamic> e) {
+    log(e.toString());
+
     if (!mounted) return;
+    switch (e["type"]) {
+      case "data":
+        final rawList = e["item"] as List<dynamic>;
+        final parsed = <TopBidItem>[];
+        for (final x in rawList) {
+          parsed.add(TopBidItem.fromJson(x as Map<String, dynamic>));
+        }
+        if (!mounted) return;
+        setState(() {
+          topBidders = parsed;
+          _eventLoading = false;
+          _syncBidInput();
+        });
+      case "watchers":
+        setState(() {
+          totalWatchers = e["watchers"] as int;
+          totalBids = e["bidders"] as int;
+        });
+      case "subscribed":
+        break;
+    }
+  }
+
+  void _syncBidInput() {
+    if (topBidders.isEmpty) {
+      _selectedBidAmount = widget.item.startingBid;
+    } else {
+      final top = topBidders.first.currentPrice ?? topBidders.first.amount;
+      _selectedBidAmount = top + widget.item.incrementAmount;
+    }
+    _newBidCtlr.text = _selectedBidAmount.toString();
+  }
+
+  @override
+  void dispose() {
+    _wsSub?.cancel();
+    wsservice.unsubscribe(widget.item.id);
+    _newBidCtlr.dispose();
+    super.dispose();
   }
 
   @override
@@ -101,7 +147,13 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       backgroundColor: BOXBACKGROUND,
                       padding: EdgeInsets.symmetric(horizontal: 20),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      if (!mounted) return;
+                      setState(() {
+                        _selectedBidAmount += 100;
+                        _newBidCtlr.text = _selectedBidAmount.toString();
+                      });
+                    },
                     child: Text(
                       "+ Rs. 100",
                       style: TextStyle(
@@ -115,7 +167,13 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       backgroundColor: BOXBACKGROUND,
                       padding: EdgeInsets.symmetric(horizontal: 20),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      if (!mounted) return;
+                      setState(() {
+                        _selectedBidAmount += 500;
+                        _newBidCtlr.text = _selectedBidAmount.toString();
+                      });
+                    },
                     child: Text(
                       "+ Rs. 500",
                       style: TextStyle(
@@ -129,7 +187,13 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       backgroundColor: BOXBACKGROUND,
                       padding: EdgeInsets.symmetric(horizontal: 20),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      if (!mounted) return;
+                      setState(() {
+                        _selectedBidAmount += 1000;
+                        _newBidCtlr.text = _selectedBidAmount.toString();
+                      });
+                    },
                     child: Text(
                       "+ Rs. 1000",
                       style: TextStyle(
@@ -202,6 +266,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                               ],
                               decoration: InputDecoration(
                                 border: InputBorder.none,
+                                errorText: _errText,
                               ),
                               style: TextStyle(
                                 fontWeight: FontWeight(800),
@@ -233,7 +298,18 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       ),
 
                       onPressed: () async {
-                        await handleWs();
+                        try {
+                          await placeBid(
+                            itemId: widget.item.id,
+                            amount: _selectedBidAmount,
+                          );
+                        } on APIError catch (_) {
+                          if (!mounted) return;
+                          setState(() {
+                            _errText = "Not Allowed";
+                          });
+                        }
+
                         if (!mounted) return;
                       },
                       child: Row(
@@ -334,13 +410,10 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       children: [
                         GestureDetector(
                           onHorizontalDragStart: (details) {
-                            log("Start");
                             _dragBegun = true;
                             _dragXpos = details.localPosition.dx;
-                            log("drag begun:$_dragXpos");
                           },
                           onHorizontalDragEnd: (details) {
-                            log("End");
                             if (_dragBegun) {
                               (_dragXpos.round() >
                                       details.localPosition.dx.round())
@@ -672,7 +745,9 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                   ),
                                 ),
                                 Text(
-                                  "Rs. 75,000",
+                                  (topBidders.isEmpty)
+                                      ? "Loading"
+                                      : "Rs. ${prettyAmountI(topBidders[0].currentPrice ?? topBidders[0].amount)}",
                                   style: TextStyle(
                                     color: Colors.black,
                                     fontSize: 20,
@@ -724,7 +799,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                 children: [
                                   Icon(Icons.gavel, size: 18, color: SEEDCOLOR),
                                   Text(
-                                    "12 bids",
+                                    "$totalBids bids",
                                     style: TextStyle(
                                       color: Colors.black,
                                       fontSize: 16,
@@ -751,7 +826,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                     color: SEEDCOLOR,
                                   ),
                                   Text(
-                                    "14",
+                                    "$totalWatchers",
                                     style: TextStyle(
                                       color: Colors.black,
                                       fontSize: 16,
@@ -822,13 +897,15 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                     padding: EdgeInsets.symmetric(vertical: 20, horizontal: 12),
                     child: Column(
                       spacing: 12,
-                      children: (topBidders.length > 0)
+                      children: (_eventLoading)
+                          ? [Center(child: Text("Loading..."))]
+                          : (topBidders.isNotEmpty)
                           ? List.generate(topBidders.length, (index) {
-                              dynamic _bidder = topBidders[index];
+                              TopBidItem bidder = topBidders[index];
                               return Container(
                                 decoration: BoxDecoration(
                                   color: (index == 0)
-                                      ? (true)
+                                      ? (bidder.userId == Session.current?.id)
                                             ? Colors.green[100]
                                             : Colors.red[100]
                                       : BOXBACKGROUND,
@@ -853,9 +930,16 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                           clipBehavior: Clip.antiAlias,
                                           height: 34,
                                           width: 34,
-                                          child: Image.asset(
-                                            "assets/images/logo.png",
+                                          child: CachedNetworkImage(
+                                            imageUrl:
+                                                "${Api.pfp}/${bidder.userId}",
                                             fit: BoxFit.cover,
+                                            placeholder: ((context, url) {
+                                              return Icon(Icons.person_2);
+                                            }),
+                                            errorWidget: (context, url, error) {
+                                              return Icon(Icons.person_2);
+                                            },
                                           ),
                                         ),
                                         Column(
@@ -866,7 +950,9 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                               spacing: 8,
                                               children: [
                                                 Text(
-                                                  getDisplayName(_bidder.name),
+                                                  getDisplayName(
+                                                    bidder.fullName,
+                                                  ),
                                                   style: TextStyle(
                                                     color: Colors.black,
                                                     fontSize: 16,
@@ -876,7 +962,11 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                                 (index == 0)
                                                     ? Container(
                                                         decoration: BoxDecoration(
-                                                          color: (true)
+                                                          color:
+                                                              (bidder.userId ==
+                                                                  Session
+                                                                      .current
+                                                                      ?.id)
                                                               ? Colors
                                                                     .green[800]
                                                               : Colors.red[800],
@@ -904,9 +994,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                               ],
                                             ),
                                             Text(
-                                              (_bidder.seconds >= 60)
-                                                  ? "${(_bidder.seconds / 60).round()}m ago"
-                                                  : "${_bidder.seconds}s ago",
+                                              prettyTimesAgo(bidder.createdAt),
                                               style: TextStyle(
                                                 color: Colors.grey[800],
                                                 fontSize: 12,
@@ -918,7 +1006,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                       ],
                                     ),
                                     Text(
-                                      "Rs. ${prettyAmountI(_bidder.amount)}",
+                                      "Rs. ${prettyAmountI(bidder.amount)}",
                                       style: TextStyle(
                                         color: Colors.black,
                                         fontSize: 16,
