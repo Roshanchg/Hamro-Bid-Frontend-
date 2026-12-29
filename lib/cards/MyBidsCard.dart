@@ -1,9 +1,12 @@
 import 'dart:developer';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
+import 'package:hamro_bid/services/network/getPublicItem.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +14,7 @@ class MyBidsCard extends StatefulWidget {
   final String id;
   final String name;
   final String img;
-  final String condition;
+  final CONDITIONS condition;
   final int yourBid;
   final int topBid;
   final int bidIncrement;
@@ -244,7 +247,16 @@ class _MyBidsCardState extends State<MyBidsCard> {
               elevation: 1,
               shadowColor: (_isWinning()) ? Colors.grey[100] : SEEDCOLOR,
             ),
-            onPressed: () {},
+            onPressed: () async {
+              final item = await getItemDetails(item_id: widget.id);
+              if (!mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => LiveBiddingPage(item: item),
+                ),
+              );
+            },
             child: (_isWinning())
                 ? Row(
                     spacing: 8,

@@ -227,31 +227,6 @@ class _WonAndLostCardState extends State<WonAndLostCard> {
             ],
           ),
           const SizedBox(height: 8),
-          TextButton(
-            style: TextButton.styleFrom(
-              backgroundColor: BOXBACKGROUND,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 1,
-              shadowColor: Colors.grey[100],
-            ),
-            onPressed: () {},
-            child: Row(
-              spacing: 8,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.remove_red_eye, color: Colors.black),
-                Text(
-                  "View Details",
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight(600),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

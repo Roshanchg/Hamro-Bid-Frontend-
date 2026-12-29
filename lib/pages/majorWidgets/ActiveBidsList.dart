@@ -1,7 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hamro_bid/cards/MyBidsCard.dart';
 import 'package:hamro_bid/classes/Items.dart';
-import 'package:hamro_bid/enums/Conditions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActiveBidsList extends StatefulWidget {
@@ -37,7 +35,7 @@ class _ActiveBidsListState extends State<ActiveBidsList> {
                       id: item.id,
                       name: item.title,
                       img: item.imageFilenames[0],
-                      condition: item.condition.DisplayName,
+                      condition: item.condition,
                       yourBid: item.myTopBid,
                       topBid:
                           item.currentPrice ??

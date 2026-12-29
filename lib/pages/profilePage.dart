@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:developer';
+import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -7,9 +9,11 @@ import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/services/auth.dart';
+import 'package:hamro_bid/services/network/changePfp.dart';
 import 'package:hamro_bid/services/network/getStates.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -21,6 +25,9 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final imgPicker = ImagePicker();
+  bool _imageLoaded = true;
+  String path = "${Api.pfp}/${Session.current?.id}";
   @override
   void initState() {
     super.initState();
@@ -59,37 +66,83 @@ class _ProfilePageState extends State<ProfilePage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 100,
-                height: 100,
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: BoxBorder.all(
-                    color: BOXBACKGROUND,
-                    width: 6,
-                    style: BorderStyle.solid,
-                  ),
-                  color: Colors.green,
-                ),
-                child: CircleAvatar(
-                  radius: 24,
-                  child: ClipOval(
-                    child: CachedNetworkImage(
-                      imageUrl: "${Api.pfp}/${Session.current?.id}",
-                      fit: BoxFit.cover,
-                      width: 100,
-                      height: 100,
-                      placeholder: (context, url) {
-                        return const Icon(Icons.person);
-                      },
-                      errorListener: (value) {
-                        log(value.toString());
-                      },
-                      errorWidget: (context, url, error) {
-                        return const Icon(Icons.person);
-                      },
+              GestureDetector(
+                onTap: () async {
+                  if (_imageLoaded == false) {
+                    return;
+                  }
+                  if (!mounted) return;
+                  setState(() {
+                    _imageLoaded = false;
+                  });
+                  try {
+                    final picked = await imgPicker.pickImage(
+                      source: ImageSource.gallery,
+                    );
+                    if (picked == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("No Image Picked")),
+                      );
+                    } else {
+                      await changePfp(imgpath: picked.path);
+                      await CachedNetworkImage.evictFromCache(
+                        "${Api.pfp}/${Session.current?.id}",
+                      );
+                      pfpVersion.value++;
+                    }
+                  } catch (_) {
+                    log("err");
+                  } finally {
+                    if (!mounted) return;
+                    setState(() {
+                      _imageLoaded = true;
+                    });
+                  }
+                },
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  clipBehavior: Clip.hardEdge,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: BoxBorder.all(
+                      color: BOXBACKGROUND,
+                      width: 6,
+                      style: BorderStyle.solid,
                     ),
+                    color: Colors.green,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+                        child: CircleAvatar(
+                          radius: 24,
+                          child: ClipOval(
+                            child: (_imageLoaded)
+                                ? CachedNetworkImage(
+                                    imageUrl: path,
+                                    fit: BoxFit.cover,
+                                    width: 100,
+                                    height: 100,
+
+                                    placeholder: (context, url) {
+                                      return const Icon(Icons.person_2);
+                                    },
+                                    errorListener: (value) {
+                                      log(value.toString());
+                                    },
+                                    errorWidget: (context, url, error) {
+                                      return const Icon(Icons.person_2);
+                                    },
+                                  )
+                                : Icon(Icons.person_2),
+                          ),
+                        ),
+                      ),
+                      Icon(Icons.camera_alt, color: Colors.white, size: 30),
+                    ],
                   ),
                 ),
               ),

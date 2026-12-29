@@ -22,12 +22,12 @@ class AddBiddingPage extends StatefulWidget {
 }
 
 class _AddBiddingPageState extends State<AddBiddingPage> {
-  int _totalAllowedImages = 5;
-  TextEditingController _nameController = TextEditingController();
-  TextEditingController _descController = TextEditingController();
-  TextEditingController _startAmountController = TextEditingController();
-  TextEditingController _reserveAmountController = TextEditingController();
-  TextEditingController _incrementController = TextEditingController();
+  final int _totalAllowedImages = 5;
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _descController = TextEditingController();
+  final TextEditingController _startAmountController = TextEditingController();
+  final TextEditingController _reserveAmountController = TextEditingController();
+  final TextEditingController _incrementController = TextEditingController();
 
   final List<int> _preIncrementValues = [200, 500, 1000];
   final List<int> _preTimeMinutes = [30, 60, 120, 180];
@@ -41,31 +41,33 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
   bool _customIncrementOpen = false;
 
   final _picker = ImagePicker();
-  List<XFile> _selectedImages = [];
+  final List<XFile> _selectedImages = [];
   @override
   void initState() {
     super.initState();
   }
 
   Future<void> _pickImages() async {
-    if (_totalAllowedImages - _selectedImages.length <= 0) return;
-    final picked = await _picker.pickMultiImage(
-      limit: (_totalAllowedImages - _selectedImages.length),
-    );
-    if (picked.isEmpty) return;
-    final valid = picked.where((x) => _validImage(x.path)).toList();
-    final rejected = picked.length - valid.length;
-    if (rejected > 0 && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("$rejected image(s) skipped — only JPG/PNG allowed"),
-        ),
+    try {
+      if (_totalAllowedImages - _selectedImages.length <= 0) return;
+      final picked = await _picker.pickMultiImage(
+        limit: (_totalAllowedImages - _selectedImages.length),
       );
-    }
-    if (!mounted) return;
-    setState(() {
-      _selectedImages.addAll(valid);
-    });
+      if (picked.isEmpty) return;
+      final valid = picked.where((x) => _validImage(x.path)).toList();
+      final rejected = picked.length - valid.length;
+      if (rejected > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("$rejected image(s) skipped — only JPG/PNG allowed"),
+          ),
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _selectedImages.addAll(valid);
+      });
+    } catch (_) {}
   }
 
   @override

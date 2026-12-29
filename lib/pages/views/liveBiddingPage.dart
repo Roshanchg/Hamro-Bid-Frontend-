@@ -23,7 +23,14 @@ import 'package:material_ui/material_ui.dart';
 
 class LiveBiddingPage extends StatefulWidget {
   final PublicItems item;
-  LiveBiddingPage({super.key, required this.item});
+  final bool owned;
+  final int? reserveAmount;
+  LiveBiddingPage({
+    super.key,
+    required this.item,
+    this.owned = false,
+    this.reserveAmount,
+  });
   @override
   State<StatefulWidget> createState() {
     return _LiveBiddingPageState();
@@ -33,7 +40,8 @@ class LiveBiddingPage extends StatefulWidget {
 class _LiveBiddingPageState extends State<LiveBiddingPage> {
   final TextEditingController _newBidCtlr = TextEditingController();
   final Wsservice wsservice = Wsservice.instance;
-
+  bool _isPosting = false;
+  bool _isUserTop = false;
   StreamSubscription? _wsSub;
   int _currentImageIdx = 0;
   int _oldImageIdx = 0;
@@ -87,6 +95,11 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
       _selectedBidAmount = top + widget.item.incrementAmount;
     }
     _newBidCtlr.text = _selectedBidAmount.toString();
+    setState(() {
+      try {
+        _isUserTop = topBidders.first.userId == Session.current?.id;
+      } catch (_) {}
+    });
   }
 
   @override
@@ -120,221 +133,244 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
         backgroundColor: Colors.white,
       ),
 
-      bottomSheet: SafeArea(
-        child: Container(
-          height: 190,
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.shade300,
-                offset: Offset.fromDirection(-1.5, 2),
-                spreadRadius: 2,
-                blurRadius: 12,
-              ),
-            ],
-          ),
-          child: Column(
-            spacing: 8,
-            children: [
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: BOXBACKGROUND,
-                      padding: EdgeInsets.symmetric(horizontal: 20),
+      bottomSheet: (widget.owned)
+          ? const SizedBox.shrink()
+          : SafeArea(
+              child: Container(
+                height: 190,
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.shade300,
+                      offset: Offset.fromDirection(-1.5, 2),
+                      spreadRadius: 2,
+                      blurRadius: 12,
                     ),
-                    onPressed: () {
-                      if (!mounted) return;
-                      setState(() {
-                        _selectedBidAmount += 100;
-                        _newBidCtlr.text = _selectedBidAmount.toString();
-                      });
-                    },
-                    child: Text(
-                      "+ Rs. 100",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight(700),
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: BOXBACKGROUND,
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                    ),
-                    onPressed: () {
-                      if (!mounted) return;
-                      setState(() {
-                        _selectedBidAmount += 500;
-                        _newBidCtlr.text = _selectedBidAmount.toString();
-                      });
-                    },
-                    child: Text(
-                      "+ Rs. 500",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight(700),
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: BOXBACKGROUND,
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                    ),
-                    onPressed: () {
-                      if (!mounted) return;
-                      setState(() {
-                        _selectedBidAmount += 1000;
-                        _newBidCtlr.text = _selectedBidAmount.toString();
-                      });
-                    },
-                    child: Text(
-                      "+ Rs. 1000",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight(700),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                spacing: 12,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: EdgeInsetsGeometry.all(2),
-                    decoration: BoxDecoration(
-                      color: BOXBACKGROUND,
-                      border: Border.all(color: Colors.black12, width: 1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: BOXBACKGROUND,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            offset: Offset(0, 0),
-                            spreadRadius: 2,
-                            blurRadius: 4,
+                  ],
+                ),
+                child: Column(
+                  spacing: 8,
+                  children: [
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: BOXBACKGROUND,
+                            padding: EdgeInsets.symmetric(horizontal: 20),
                           ),
-                        ],
-                      ),
-                      width: MediaQuery.sizeOf(context).width * .4,
-                      padding: EdgeInsets.symmetric(
-                        vertical: 0,
-                        horizontal: 10,
-                      ),
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          Text(
-                            "Rs. ",
+                          onPressed: () {
+                            if (!mounted) return;
+                            setState(() {
+                              _selectedBidAmount += 100;
+                              _newBidCtlr.text = _selectedBidAmount.toString();
+                            });
+                          },
+                          child: Text(
+                            "+ Rs. 100",
                             style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 20,
-                              fontWeight: FontWeight(800),
-                            ),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              controller: _newBidCtlr,
-                              keyboardType: TextInputType.numberWithOptions(
-                                decimal: false,
-                              ),
-                              onEditingComplete: () {
-                                setState(() {
-                                  if (_newBidCtlr.text.isEmpty) {
-                                    _newBidCtlr.text = "0";
-                                    return;
-                                  }
-                                  _selectedBidAmount = int.parse(
-                                    _newBidCtlr.text,
-                                  );
-                                });
-                              },
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                                errorText: _errText,
-                              ),
-                              style: TextStyle(
-                                fontWeight: FontWeight(800),
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: MediaQuery.sizeOf(context).width * .44,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        alignment: AlignmentGeometry.center,
-                        foregroundColor: Colors.white,
-                        backgroundColor: SEEDCOLOR,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(12),
-                        ),
-                        shadowColor: SEEDCOLOR,
-                        elevation: 2,
-
-                        padding: EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 10,
-                        ),
-                      ),
-
-                      onPressed: () async {
-                        try {
-                          await placeBid(
-                            itemId: widget.item.id,
-                            amount: _selectedBidAmount,
-                          );
-                        } on APIError catch (_) {
-                          if (!mounted) return;
-                          setState(() {
-                            _errText = "Not Allowed";
-                          });
-                        }
-
-                        if (!mounted) return;
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 6,
-                        children: [
-                          Icon(Icons.gavel),
-                          Text(
-                            "Place Bid Now",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight(600),
                               fontSize: 16,
+                              fontWeight: FontWeight(700),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: BOXBACKGROUND,
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                          ),
+                          onPressed: () {
+                            if (!mounted) return;
+                            setState(() {
+                              _selectedBidAmount += 500;
+                              _newBidCtlr.text = _selectedBidAmount.toString();
+                            });
+                          },
+                          child: Text(
+                            "+ Rs. 500",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight(700),
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: BOXBACKGROUND,
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                          ),
+                          onPressed: () {
+                            if (!mounted) return;
+                            setState(() {
+                              _selectedBidAmount += 1000;
+                              _newBidCtlr.text = _selectedBidAmount.toString();
+                            });
+                          },
+                          child: Text(
+                            "+ Rs. 1000",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight(700),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    Row(
+                      spacing: 12,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: EdgeInsetsGeometry.all(2),
+                          decoration: BoxDecoration(
+                            color: BOXBACKGROUND,
+                            border: Border.all(color: Colors.black12, width: 1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: BOXBACKGROUND,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  offset: Offset(0, 0),
+                                  spreadRadius: 2,
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                            width: MediaQuery.sizeOf(context).width * .4,
+                            padding: EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 10,
+                            ),
+                            child: Row(
+                              spacing: 8,
+                              children: [
+                                Text(
+                                  "Rs. ",
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 20,
+                                    fontWeight: FontWeight(800),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _newBidCtlr,
+                                    keyboardType:
+                                        TextInputType.numberWithOptions(
+                                          decimal: false,
+                                        ),
+                                    onEditingComplete: () {
+                                      setState(() {
+                                        if (_newBidCtlr.text.isEmpty) {
+                                          _newBidCtlr.text = "0";
+                                          return;
+                                        }
+                                        _selectedBidAmount = int.parse(
+                                          _newBidCtlr.text,
+                                        );
+                                      });
+                                    },
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    decoration: InputDecoration(
+                                      border: InputBorder.none,
+                                      errorText: _errText,
+                                    ),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight(800),
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: MediaQuery.sizeOf(context).width * .44,
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              alignment: AlignmentGeometry.center,
+                              foregroundColor: Colors.white,
+                              backgroundColor: (_isPosting || _isUserTop)
+                                  ? Colors.grey
+                                  : SEEDCOLOR,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(12),
+                              ),
+                              shadowColor: (_isUserTop || _isPosting)
+                                  ? Colors.transparent
+                                  : SEEDCOLOR,
+                              elevation: 2,
+
+                              padding: EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 10,
+                              ),
+                            ),
+
+                            onPressed: () async {
+                              try {
+                                if (!mounted || _isPosting || _isUserTop)
+                                  return;
+                                setState(() {
+                                  _isPosting = true;
+                                });
+                                await placeBid(
+                                  itemId: widget.item.id,
+                                  amount: _selectedBidAmount,
+                                );
+                                if (!mounted) return;
+                                setState(() {
+                                  _isUserTop = true;
+                                  _syncBidInput();
+                                });
+                              } on APIError catch (_) {
+                                if (!mounted) return;
+                                setState(() {
+                                  _errText = "Not Allowed";
+                                });
+                              } finally {
+                                setState(() {
+                                  _isPosting = false;
+                                });
+                              }
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 6,
+                              children: [
+                                Icon(Icons.gavel),
+                                Text(
+                                  (_isPosting)
+                                      ? "Sending..."
+                                      : (_isUserTop)
+                                      ? "You Are At Top"
+                                      : "Place Bid Now",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight(600),
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
       body: LayoutBuilder(
         builder: (context, constraints) {
           bool _dragBegun = false;
@@ -342,7 +378,9 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
           return Padding(
             padding: EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 10),
             child: SizedBox(
-              height: constraints.maxHeight - 200,
+              height: (widget.owned)
+                  ? constraints.maxHeight
+                  : constraints.maxHeight - 200,
               child: ListView(
                 children: [
                   Row(
@@ -379,21 +417,23 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                           if (!mounted) return;
                           setState(() {});
                         },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+                        child: (widget.owned)
+                            ? const SizedBox.shrink()
+                            : Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
 
-                            boxShadow: [DownShadow],
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 12,
-                          ),
-                          child: (WatchlistStore.contains(widget.item.id))
-                              ? Icon(Icons.favorite, color: Colors.red)
-                              : Icon(CupertinoIcons.heart),
-                        ),
+                                  boxShadow: [DownShadow],
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 12,
+                                ),
+                                child: (WatchlistStore.contains(widget.item.id))
+                                    ? Icon(Icons.favorite, color: Colors.red)
+                                    : Icon(CupertinoIcons.heart),
+                              ),
                       ),
                     ],
                   ),
@@ -1053,6 +1093,46 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  (widget.owned)
+                      ? SizedBox(
+                          width: constraints.maxWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Reserve Amount",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight(550),
+                                ),
+                                textAlign: TextAlign.start,
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [DownShadow],
+                                ),
+                                width: constraints.maxWidth,
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 20,
+                                ),
+                                child: Text(
+                                  "Rs. ${prettyAmountI(widget.reserveAmount ?? 0)}",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight(600),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ],
               ),
             ),

@@ -4,3 +4,5 @@ final activePage = ValueNotifier<int>(0);
 final rootRefresh = ValueNotifier<bool>(false);
 final myBidsActiveIdx = ValueNotifier<int>(0);
 final authState = ValueNotifier<bool>(true);
+
+final ValueNotifier<int> pfpVersion = ValueNotifier(0);

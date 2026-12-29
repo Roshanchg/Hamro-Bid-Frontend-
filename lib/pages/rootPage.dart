@@ -40,6 +40,7 @@ class _RootPageState extends State<RootPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _onLogout());
   }
 
+
   Future<void> _onLogout() async {
     if (authState.value) return;
     await logout();

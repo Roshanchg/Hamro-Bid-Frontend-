@@ -8,8 +8,10 @@ import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/loginPage.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
 import 'package:hamro_bid/services/network/WatchListStore.dart';
 import 'package:hamro_bid/services/network/getMyWatchlists.dart';
+import 'package:hamro_bid/services/network/getPublicItem.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,27 +26,11 @@ class WatchListPage extends StatefulWidget {
 
 class _WatchListPageState extends State<WatchListPage> {
   bool _isLoading = true;
-  final DropdownMenuItem _item1 = DropdownMenuItem(
-    value: 0,
-    child: Row(
-      spacing: 6,
-      children: [Icon(Icons.trending_up), Text("Ending Soonest")],
-    ),
-  );
-  final DropdownMenuItem _item2 = DropdownMenuItem(
-    value: 1,
-    child: Row(
-      spacing: 6,
-      children: [Icon(Icons.trending_down), Text("Ending Furthest")],
-    ),
-  );
-  final List<DropdownMenuItem> _filterOptions = [];
-  int _selectedFilter = 0;
+
   List<WatchlistItems> _watchedItems = [];
   @override
   void initState() {
     super.initState();
-    _filterOptions.addAll([_item1, _item2]);
     _fillItems();
   }
 
@@ -76,28 +62,10 @@ class _WatchListPageState extends State<WatchListPage> {
             height: 50,
             decoration: BoxDecoration(color: Colors.transparent),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Row(children: [Text("${_watchedItems.length} items")]),
-                Container(
-                  height: 32,
-                  padding: EdgeInsets.symmetric(horizontal: 6),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: BOXBACKGROUND,
-                    boxShadow: [DownShadow],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: DropdownButton<dynamic>(
-                    items: _filterOptions,
-                    value: _selectedFilter,
-                    onChanged: (value) {
-                      _selectedFilter = value;
-                      setState(() {});
-                    },
-                  ),
-                ),
               ],
             ),
           ),
@@ -126,7 +94,7 @@ class _WatchListPageState extends State<WatchListPage> {
   }
 
   Widget _buildCard(int index) {
-    final _current = _watchedItems[index];
+    final current = _watchedItems[index];
     return Container(
       width: context.widthOfPercentage(100),
       height: 360,
@@ -150,7 +118,7 @@ class _WatchListPageState extends State<WatchListPage> {
             child: Stack(
               children: [
                 CachedNetworkImage(
-                  imageUrl: "${Api.itemImage}${_current.imageFilenames[0]}",
+                  imageUrl: "${Api.itemImage}${current.imageFilenames[0]}",
                   width: double.infinity,
                   height: double.infinity,
                   fit: BoxFit.cover,
@@ -212,7 +180,7 @@ class _WatchListPageState extends State<WatchListPage> {
                                 const SizedBox(width: 8),
 
                                 Text(
-                                  (_current.endTime.isBefore(DateTime.now()))
+                                  (current.endTime.isBefore(DateTime.now()))
                                       ? "Ended in "
                                       : "Ends in ",
                                   style: TextStyle(
@@ -220,16 +188,16 @@ class _WatchListPageState extends State<WatchListPage> {
                                     fontWeight: FontWeight(550),
                                   ),
                                 ),
-                                (_current.endTime.isBefore(DateTime.now()))
+                                (current.endTime.isBefore(DateTime.now()))
                                     ? Text(
-                                        formatLocal(_current.endTime),
+                                        formatLocal(current.endTime),
                                         style: TextStyle(
                                           color: SEEDBG,
                                           fontWeight: FontWeight(550),
                                         ),
                                       )
                                     : CountdownText(
-                                        endTime: _current.endTime,
+                                        endTime: current.endTime,
                                         textStyle: TextStyle(
                                           color: SEEDBG,
                                           fontWeight: FontWeight(550),
@@ -257,14 +225,14 @@ class _WatchListPageState extends State<WatchListPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _current.title,
+                      current.title,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight(650),
                       ),
                     ),
                     Text(
-                      _current.condition.DisplayName,
+                      current.condition.DisplayName,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight(450),
@@ -276,7 +244,7 @@ class _WatchListPageState extends State<WatchListPage> {
                 IconButton(
                   style: TextButton.styleFrom(backgroundColor: BOXBACKGROUND),
                   onPressed: () async {
-                    await WatchlistStore.toggle(_current.id);
+                    await WatchlistStore.toggle(current.id);
                     if (!mounted) return;
                   },
                   icon: Icon(CupertinoIcons.heart_fill, color: Colors.red),
@@ -312,7 +280,7 @@ class _WatchListPageState extends State<WatchListPage> {
                           ),
                         ),
                         Text(
-                          "Rs. ${(_current.currentPrice != null) ? prettyAmountI(_current.currentPrice!) : prettyAmountI(_current.startingBid - _current.incrementAmount)}",
+                          "Rs. ${(current.currentPrice != null) ? prettyAmountI(current.currentPrice!) : prettyAmountI(current.startingBid - current.incrementAmount)}",
                           style: TextStyle(
                             fontWeight: FontWeight(1000),
                             fontSize: 24,
@@ -322,11 +290,15 @@ class _WatchListPageState extends State<WatchListPage> {
                     ),
                     Container(
                       decoration: BoxDecoration(
-                        color: SEEDCOLOR,
+                        color: (DateTime.now().isAfter(current.endTime))
+                            ? Colors.grey
+                            : SEEDCOLOR,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: SEEDCOLOR,
+                            color: (DateTime.now().isAfter(current.endTime))
+                                ? Colors.transparent
+                                : SEEDCOLOR,
                             offset: Offset.fromDirection(1.5, 2),
                             blurRadius: 2,
                           ),
@@ -334,12 +306,28 @@ class _WatchListPageState extends State<WatchListPage> {
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 4),
                       child: IconButton(
-                        onPressed: () {},
-                        icon: const Row(
+                        onPressed: () async {
+                          if (DateTime.now().isAfter(current.endTime)) {
+                            return;
+                          }
+                          final item = await getItemDetails(
+                            item_id: current.id,
+                          );
+                          if (!mounted) return;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LiveBiddingPage(item: item),
+                            ),
+                          );
+                        },
+                        icon: Row(
                           children: [
                             Icon(Icons.gavel, color: Colors.white, size: 20),
                             Text(
-                              "  Place Bid",
+                              (DateTime.now().isAfter(current.endTime))
+                                  ? "Bidding Closed"
+                                  : "Place Bid",
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight(750),

@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/majorWidgets/CountDownText.dart';
+import 'package:hamro_bid/pages/views/liveBiddingPage.dart';
+import 'package:hamro_bid/services/network/getPublicItem.dart';
 import 'package:hamro_bid/services/network/requiredConstants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +18,7 @@ class MyAuctionCard extends StatefulWidget {
   final int topBid;
   final bool finished;
   final DateTime endtime;
+  final int reserveAmount;
   const MyAuctionCard({
     super.key,
     required this.id,
@@ -26,6 +29,7 @@ class MyAuctionCard extends StatefulWidget {
     required this.topBid,
     required this.finished,
     required this.endtime,
+    required this.reserveAmount,
   });
   @override
   State<StatefulWidget> createState() {
@@ -157,7 +161,7 @@ class _MyAuctionCardState extends State<MyAuctionCard> {
                       ),
                     ),
                     Text(
-                      "${widget.condition} Condition",
+                      widget.condition,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight(450),
@@ -237,7 +241,20 @@ class _MyAuctionCardState extends State<MyAuctionCard> {
               elevation: 1,
               shadowColor: Colors.grey[100],
             ),
-            onPressed: () {},
+            onPressed: () async {
+              final item = await getItemDetails(item_id: widget.id);
+              if (!mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => LiveBiddingPage(
+                    item: item,
+                    owned: true,
+                    reserveAmount: widget.reserveAmount,
+                  ),
+                ),
+              );
+            },
             child: Row(
               spacing: 8,
               mainAxisAlignment: MainAxisAlignment.center,

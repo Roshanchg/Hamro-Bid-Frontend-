@@ -47,7 +47,7 @@ Future<void> createItem({
       ),
     );
   }
-  log(req.fields.toString());
+  // log(req.fields.toString());
   final res = await http.Response.fromStream(await req.send());
 
   if (res.statusCode == 401 && retry) {
