@@ -2,6 +2,7 @@ import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/majorWidgets/LoginForm.dart';
 import 'package:hamro_bid/pages/majorWidgets/RegisterForm.dart';
+import 'package:hamro_bid/pages/navigation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoginPage extends StatefulWidget {
@@ -14,18 +15,36 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final List<bool> _isSelected = [true, false];
+
   @override
   void initState() {
     super.initState();
+    loginPageIdx.addListener(_onChangeForm);
+  }
+
+  void _onChangeForm() {
+    for (int i = 0; i < _isSelected.length; i++) {
+      _isSelected[i] = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _isSelected[loginPageIdx.value] = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    loginPageIdx.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(toolbarHeight: 20),
-      body: Center(
+      body: SizedBox(
         child: Padding(
-          padding: EdgeInsetsGeometry.directional(top: 0, start: 8, end: 8),
+          padding: EdgeInsetsGeometry.directional(top: 20, start: 8, end: 8),
           child: Column(
             children: [
               Image.asset("assets/images/logo.png", height: 80, width: 80),
@@ -66,13 +85,8 @@ class _LoginPageState extends State<LoginPage> {
                     child: ToggleButtons(
                       isSelected: _isSelected,
                       onPressed: (index) {
-                        for (int i = 0; i < _isSelected.length; i++) {
-                          if (i == index) {
-                            _isSelected[i] = true;
-                            continue;
-                          }
-                          _isSelected[i] = false;
-                        }
+                        if (!mounted) return;
+                        loginPageIdx.value = index;
                         setState(() {});
                       },
                       borderRadius: BorderRadius.circular(12),

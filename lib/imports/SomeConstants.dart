@@ -8,6 +8,12 @@ extension WidthSize on BuildContext {
   }
 }
 
+extension HeightSize on BuildContext {
+  double heightOfPercentage(double percentage) {
+    return MediaQuery.of(this).size.height * (percentage / 100);
+  }
+}
+
 BoxShadow DownShadow = BoxShadow(
   color: Color(0x10000000),
   blurRadius: 14,

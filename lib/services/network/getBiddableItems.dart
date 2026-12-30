@@ -9,20 +9,39 @@ import 'package:http/http.dart' as http;
 
 Future<List<PublicItems>> getBiddableItems({
   String? cat,
+  String? q,
   int limit = 10,
   int offset = 0,
   bool retry = true,
 }) async {
-  final uri = (cat == null)
-      ? Uri.parse(Api.items)
-            .replace(queryParameters: {"limit": "$limit", "offset": "$offset"})
-      : Uri.parse(Api.items).replace(
-          queryParameters: {
-            "limit": "$limit",
-            "offset": "$offset",
-            "category": cat,
-          },
-        );
+  Uri uri = Uri.parse(Api.items);
+
+  if (cat == null && q == null) {
+    uri = uri.replace(
+      queryParameters: {"limit": "$limit", "offset": "$offset"},
+    );
+  } else if (cat != null && q != null) {
+    uri = uri.replace(
+      queryParameters: {
+        "limit": "$limit",
+        "offset": "$offset",
+        "category": cat,
+        "q": q,
+      },
+    );
+  } else if (q != null) {
+    uri = uri.replace(
+      queryParameters: {"limit": "$limit", "offset": "$offset", "q": q},
+    );
+  } else if (cat != null) {
+    uri = uri.replace(
+      queryParameters: {
+        "limit": "$limit",
+        "offset": "$offset",
+        "category": cat,
+      },
+    );
+  }
   final token = Session.accessToken;
   final res = await http.get(
     uri,

@@ -13,7 +13,6 @@ import 'package:hamro_bid/pages/watchListPage.dart';
 import 'package:hamro_bid/services/auth.dart';
 import 'package:hamro_bid/services/jwt.dart';
 import 'package:hamro_bid/services/network/refreshAuth.dart';
-import 'package:hamro_bid/shared/usefulFunctions.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RootPage extends StatefulWidget {
@@ -36,10 +35,10 @@ class _RootPageState extends State<RootPage> {
     activePage.addListener(_onPageChanged);
     authState.addListener(_onLogout);
     _checkAuth();
-    if (!authState.value) {}
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onLogout());
+    if (!authState.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onLogout());
+    }
   }
-
 
   Future<void> _onLogout() async {
     if (authState.value) return;
@@ -75,7 +74,7 @@ class _RootPageState extends State<RootPage> {
   }
 
   Future<void> _checkAuth() async {
-    await dumpSecureStorage();
+    // await dumpSecureStorage();
     bool ok = await isAuthenticated();
     User? user = await UserCache.load();
     String? access = await TokenStore.access();

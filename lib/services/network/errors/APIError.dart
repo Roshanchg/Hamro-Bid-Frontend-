@@ -53,7 +53,16 @@ class APIError {
       case 500:
         final err = InternalError.fromJson(bjson);
         return APIError(error_type: "Internal Error", msg: err.msg);
-
+      case 403:
+        return APIError(
+          error_type: "Invalid Field",
+          msg: "Maybe Invalid Field Values",
+        );
+      case 429:
+        return APIError(
+          error_type: "Limit Crossesd",
+          msg: bjson["detail"] ?? "Unknown",
+        );
       default:
         return APIError(error_type: "Unknown", msg: "Unknown Error");
     }

@@ -15,6 +15,8 @@ class Api {
   static const String loss = "${items}loss";
 
   static const String login = "${users}login";
+  static const String register = "${users}register";
+
   static const String test = "$base/test";
   static const String me = "${users}whoami";
   static const String pfp = "${users}pfp";

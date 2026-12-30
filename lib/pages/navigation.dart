@@ -6,3 +6,5 @@ final myBidsActiveIdx = ValueNotifier<int>(0);
 final authState = ValueNotifier<bool>(true);
 
 final ValueNotifier<int> pfpVersion = ValueNotifier(0);
+
+final ValueNotifier<int> loginPageIdx = ValueNotifier(0);

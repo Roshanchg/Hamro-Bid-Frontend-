@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter_svg/svg.dart';
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
+import 'package:hamro_bid/pages/majorWidgets/ForgotPasswordDialog.dart';
 import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/pages/rootPage.dart';
 import 'package:hamro_bid/services/network/login.dart';
@@ -102,7 +103,12 @@ class _LoginFormState extends State<LoginForm> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => ForgotPasswordDialog(),
+                            );
+                          },
                           child: const Text("forgot password? "),
                         ),
                       ],
@@ -258,7 +264,10 @@ class _LoginFormState extends State<LoginForm> {
           children: [
             const Text("New to HamroBid?"),
             TextButton(
-              onPressed: () {},
+              onPressed: () {
+                if (!mounted) return;
+                loginPageIdx.value = 1;
+              },
               style: TextButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 overlayColor: Colors.transparent,

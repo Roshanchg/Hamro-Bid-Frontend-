@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -32,6 +33,8 @@ class _HomePageState extends State<HomePage> {
   int _selectedFilterIdx = 0;
   bool _isLoading = true;
   List<PublicItems> _currentItems = [];
+  Timer? _debounce;
+  String? searchq;
 
   @override
   void initState() {
@@ -43,7 +46,32 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     rootRefresh.removeListener(_onHandleRefresh);
+    _searchTextCtlr.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      _search(value.trim());
+    });
+  }
+
+  Future<void> _search(String q) async {
+    if (!mounted) return;
+    setState(() {
+      searchq = q;
+      _isLoading = true;
+    });
+    if (q.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        searchq = null;
+      });
+    }
+    await _getCurrentListing(
+      FILTERS.values.elementAt(_selectedFilterIdx).ToCat,
+    );
   }
 
   void _onHandleRefresh() async {
@@ -61,7 +89,7 @@ class _HomePageState extends State<HomePage> {
     _getCurrentListing(FILTERS.values.elementAt(_selectedFilterIdx).ToCat);
   }
 
-  void _getCurrentListing(CATEGORIES? cat) async {
+  Future<void> _getCurrentListing(CATEGORIES? cat) async {
     try {
       String? catstr;
       if (cat == null) {
@@ -69,7 +97,7 @@ class _HomePageState extends State<HomePage> {
       } else {
         catstr = cat.name;
       }
-      _currentItems = await getBiddableItems(cat: catstr);
+      _currentItems = await getBiddableItems(cat: catstr, q: searchq);
       await WatchlistStore.load();
       if (!mounted) return;
       setState(() {
@@ -114,10 +142,17 @@ class _HomePageState extends State<HomePage> {
 
                     decoration: InputDecoration(
                       icon: const Icon(Icons.search),
-                      hintText: "Search category or name",
+                      hintText: "Search name or title",
                       border: InputBorder.none,
                     ),
                     controller: _searchTextCtlr,
+                    onChanged: (value) {
+                      _onSearchChanged(value);
+                    },
+                    onSubmitted: (v) {
+                      _debounce?.cancel();
+                      _search(v.trim());
+                    },
                   ),
                 ),
               ),

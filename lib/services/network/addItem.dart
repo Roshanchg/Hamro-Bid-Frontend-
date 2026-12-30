@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:http/http.dart' as http;
 import 'package:hamro_bid/enums/Categories.dart';
 import 'package:hamro_bid/enums/Conditions.dart';
