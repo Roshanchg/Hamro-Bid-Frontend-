@@ -63,6 +63,11 @@ class APIError {
           error_type: "Limit Crossesd",
           msg: bjson["detail"] ?? "Unknown",
         );
+      case 409:
+        return APIError(
+          error_type: "Invalid Method",
+          msg: bjson['detail'] ?? "Invalid Method",
+        );
       default:
         return APIError(error_type: "Unknown", msg: "Unknown Error");
     }

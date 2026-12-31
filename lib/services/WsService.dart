@@ -27,7 +27,7 @@ class Wsservice {
     if (_isConnecting || _channel != null) return;
     final token = Session.accessToken;
     if (token == null) return;
-
+    _manualClose = false;
     _isConnecting = true;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -60,6 +60,7 @@ class Wsservice {
         const Duration(seconds: 15),
         (_) => _send({"type": "ping"}),
       );
+      log("Connected");
     } catch (_) {
       _closeSocket();
       _scheduleReconnect();
@@ -107,18 +108,21 @@ class Wsservice {
     _channel = null;
   }
 
-  void subscribe(String item_id) {
+  Future<void> subscribe(String item_id) async {
+    await connect();
     _subs.add(item_id);
     _send({"type": "subscribe", "item_id": item_id});
+    log("SUBSCRIBED ${item_id}");
   }
 
   void unsubscribe(String item_id) {
     _subs.remove(item_id);
     _send({"type": "unsubscribe", "item_id": item_id});
-    log("UNSUBSCRIBED");
+    log("UNSUBSCRIBED ${item_id}");
   }
 
   void disconnect() {
+    log("Disconnecting");
     _manualClose = true;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -127,6 +131,9 @@ class Wsservice {
   }
 
   void _send(Map<String, dynamic> data) {
+    if (_channel == null) {
+      log("SEND DROPPED $data");
+    }
     try {
       _channel?.sink.add(jsonEncode(data));
     } catch (_) {}

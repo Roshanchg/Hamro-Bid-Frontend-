@@ -34,7 +34,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    loginPageIdx.dispose();
+    loginPageIdx.removeListener(_onChangeForm);
     super.dispose();
   }
 

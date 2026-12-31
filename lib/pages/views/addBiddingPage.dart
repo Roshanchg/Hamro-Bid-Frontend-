@@ -26,7 +26,8 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
   final TextEditingController _startAmountController = TextEditingController();
-  final TextEditingController _reserveAmountController = TextEditingController();
+  final TextEditingController _reserveAmountController =
+      TextEditingController();
   final TextEditingController _incrementController = TextEditingController();
 
   final List<int> _preIncrementValues = [200, 500, 1000];
@@ -45,6 +46,16 @@ class _AddBiddingPageState extends State<AddBiddingPage> {
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    _startAmountController.dispose();
+    _incrementController.dispose();
+    _reserveAmountController.dispose();
+    super.dispose();
   }
 
   Future<void> _pickImages() async {

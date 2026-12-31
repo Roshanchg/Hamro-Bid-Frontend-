@@ -85,9 +85,7 @@ String formatLocal(
 String prettyTimesAgo(DateTime dt) {
   var seconds = DateTime.now().difference(dt);
   bool plural = true;
-  if (seconds.isNegative) {
-    return "INVALID";
-  }
+
   if (seconds.inDays > 0) {
     if (seconds.inDays == 1) plural = false;
     return "${seconds.inDays} ${(plural) ? "days" : "day"} ago";

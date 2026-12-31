@@ -777,7 +777,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "CURRENT TOP BID",
+                                  "STARTING BID",
                                   style: TextStyle(
                                     color: Colors.grey[800],
                                     fontSize: 16,
@@ -785,9 +785,7 @@ class _LiveBiddingPageState extends State<LiveBiddingPage> {
                                   ),
                                 ),
                                 Text(
-                                  (topBidders.isEmpty)
-                                      ? "Loading"
-                                      : "Rs. ${prettyAmountI(topBidders[0].currentPrice ?? topBidders[0].amount)}",
+                                  "Rs. ${prettyAmountI(widget.item.startingBid)}",
                                   style: TextStyle(
                                     color: Colors.black,
                                     fontSize: 20,

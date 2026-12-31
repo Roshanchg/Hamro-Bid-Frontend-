@@ -5,6 +5,7 @@ import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/navigation.dart';
 import 'package:hamro_bid/pages/rootPage.dart';
+import 'package:hamro_bid/services/auth.dart';
 import 'package:hamro_bid/services/network/register.dart';
 import 'package:hamro_bid/services/validators.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,7 @@ class _RegisterFormState extends State<RegisterForm> {
   final TextEditingController _nameBoxController = TextEditingController();
   final TextEditingController _emailBoxController = TextEditingController();
   final TextEditingController _passwordBoxController = TextEditingController();
+  bool _passOpen = false;
   String? _nameError;
   String? _emailError;
   String? _passError;
@@ -174,6 +176,7 @@ class _RegisterFormState extends State<RegisterForm> {
 
                         child: TextFormField(
                           controller: _passwordBoxController,
+                          obscureText: !_passOpen,
                           onChanged: (_) {
                             setState(() {
                               _passError = null;
@@ -189,9 +192,16 @@ class _RegisterFormState extends State<RegisterForm> {
                               color: Colors.black,
                             ),
                             suffixIcon: IconButton(
-                              onPressed: () {},
-                              icon: const Icon(
-                                Icons.remove_red_eye_outlined,
+                              onPressed: () {
+                                if (!mounted) return;
+                                setState(() {
+                                  _passOpen = !_passOpen;
+                                });
+                              },
+                              icon: Icon(
+                                (_passOpen)
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.remove_red_eye_outlined,
                                 color: Colors.black38,
                               ),
                             ),
@@ -369,7 +379,24 @@ class _RegisterFormState extends State<RegisterForm> {
                 backgroundColor: Colors.transparent,
                 overlayColor: Colors.transparent,
               ),
-              onPressed: () {},
+              onPressed: () async {
+                final resp = await handleOauth();
+                if (resp.ok) {
+                  log("Registered and Logged in");
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (_) => RootPage()),
+                    (_) => false,
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Error: ${resp.err?.msg ?? "Unknown"}"),
+                    ),
+                  );
+                  log('Err: ${resp.err?.msg ?? "UnKnown"}');
+                }
+              },
               child: Row(
                 spacing: 12,
                 mainAxisAlignment: MainAxisAlignment.center,

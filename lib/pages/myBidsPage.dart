@@ -20,7 +20,6 @@ class MyBiddingPage extends StatefulWidget {
 }
 
 class _MyBiddingPageState extends State<MyBiddingPage> {
-  final double _heightPct = 65;
   List<bool> _isSelectedTab = [true, false, false, false];
   int activeCards = 14;
   int lostCards = 3;
@@ -139,21 +138,24 @@ class _MyBiddingPageState extends State<MyBiddingPage> {
           duration: const Duration(milliseconds: 200),
           child: (_isSelectedTab[0] == true)
               ? ActiveBidsList(
-                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                  height: context.heightOfPercentage(62),
                   data: _myActiveBids,
                 )
               : (_isSelectedTab[1] == true)
               ? LostBidsList(
-                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                  height: context.heightOfPercentage(62),
+
                   data: _myLostBids,
                 )
               : (_isSelectedTab[2] == true)
               ? WonBidsList(
-                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                  height: context.heightOfPercentage(62),
+
                   data: _myWonBids,
                 )
               : MyAuctionList(
-                  height: MediaQuery.sizeOf(context).height / 100 * _heightPct,
+                  height: context.heightOfPercentage(62),
+
                   data: _myActiveListings,
                 ),
         ),

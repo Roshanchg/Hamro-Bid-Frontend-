@@ -74,8 +74,8 @@ class _WatchListPageState extends State<WatchListPage> {
               : (_watchedItems.isEmpty)
               ? const Center(child: Text("No Items Watchlisted"))
               : SizedBox(
-                  width: context.widthOfPercentage(100),
-                  height: MediaQuery.sizeOf(context).height * 0.7,
+                  width: context.widthOfPercentage(96),
+                  height: context.heightOfPercentage(67),
                   child: ListView.builder(
                     itemCount: _watchedItems.length,
                     itemBuilder: (context, index) {

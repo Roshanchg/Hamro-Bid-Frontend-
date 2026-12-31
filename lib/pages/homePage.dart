@@ -123,7 +123,7 @@ class _HomePageState extends State<HomePage> {
       spacing: 0,
       children: [
         const SizedBox(height: 10),
-        Container(
+        SizedBox(
           width: context.widthOfPercentage(90),
           height: 48,
           child: Row(
@@ -179,7 +179,7 @@ class _HomePageState extends State<HomePage> {
         ),
         SizedBox(
           width: context.widthOfPercentage(96),
-          height: MediaQuery.sizeOf(context).height * 0.63,
+          height: context.heightOfPercentage(60),
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _currentItems.isEmpty

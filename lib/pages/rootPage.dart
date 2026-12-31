@@ -59,6 +59,7 @@ class _RootPageState extends State<RootPage> {
     if (activePage.value == -1) {
       return;
     }
+    if (!mounted) return;
     setState(() {
       _activePageIdx = activePage.value;
       _bottomBarActiveIdx = _activePageIdx;

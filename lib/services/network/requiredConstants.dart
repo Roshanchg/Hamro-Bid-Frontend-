@@ -1,6 +1,9 @@
 class Api {
-  static const String base = "http://192.168.64.40:8000/api/v1";
-  static const String basews = "ws://192.168.64.40:8000/api/v1";
+  // static const String base = "http://192.168.64.40:8000/api/v1";
+  // static const String basews = "ws://192.168.64.40:8000/api/v1";
+
+  static const String base = "https://bombaclatt.dpdns.org/api/v1";
+  static const String basews = "wss://bombaclatt.dpdns.org/api/v1";
   static const String users = "$base/users/";
   static const String userstats = "${users}stats";
 
