@@ -34,15 +34,15 @@ String prettyAmountI(int amount) {
 }
 
 Future<void> dumpSecureStorage() async {
-  final storage = const FlutterSecureStorage();
-  final allValues = await storage.readAll();
-  if (allValues.isEmpty) {
-    log('Secure storage is empty.');
-    return;
-  }
-  allValues.forEach((key, value) {
-    log('KEY: $key  |  VALUE: $value');
-  });
+  // final storage = const FlutterSecureStorage();
+  // final allValues = await storage.readAll();
+  // if (allValues.isEmpty) {
+  //   log('Secure storage is empty.');
+  //   return;
+  // }
+  // allValues.forEach((key, value) {
+  //   log('KEY: $key  |  VALUE: $value');
+  // });
 }
 
 String formatLocal(

@@ -57,8 +57,8 @@ Future<({bool ok, APIError? err})> handleOauth() async {
       final cl = setCookie!.split(",");
       final String accessToken = cl[0].split(";")[0].trim().split("=")[1];
       final String refreshToken = cl[1].split(";")[0].trim().split("=")[1];
-      log("Access:$accessToken");
-      log("REFRESH:$refreshToken");
+      // log("Access:$accessToken");
+      // log("REFRESH:$refreshToken");
       final body = jsonDecode(response.body);
       await logout();
       User user = User.fromJson(body["user"]);
