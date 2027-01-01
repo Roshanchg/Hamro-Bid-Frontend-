@@ -1,7 +1,3 @@
-import 'dart:developer';
-
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
 String getDisplayName(String name) {
   String finalName = name;
   var arr = finalName.split(" ");

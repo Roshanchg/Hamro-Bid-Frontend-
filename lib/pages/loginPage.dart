@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:hamro_bid/imports/SomeConstants.dart';
 import 'package:hamro_bid/imports/colors.dart';
 import 'package:hamro_bid/pages/majorWidgets/LoginForm.dart';
@@ -23,6 +25,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _onChangeForm() {
+    log(_isSelected.toString());
     for (int i = 0; i < _isSelected.length; i++) {
       _isSelected[i] = false;
     }
@@ -85,8 +88,9 @@ class _LoginPageState extends State<LoginPage> {
                     child: ToggleButtons(
                       isSelected: _isSelected,
                       onPressed: (index) {
-                        if (!mounted) return;
+                        log(index.toString());
                         loginPageIdx.value = index;
+                        if (!mounted) return;
                         setState(() {});
                       },
                       borderRadius: BorderRadius.circular(12),
